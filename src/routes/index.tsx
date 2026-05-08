@@ -82,7 +82,7 @@ function Index() {
         <div className="container relative mx-auto grid gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div className="flex flex-col justify-center">
             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
-              🍯 Feito com mel de verdade
+              🍪 Um mundo de delícias te espera!
             </span>
             <h1 className="text-4xl font-extrabold leading-tight text-secondary md:text-6xl">
               {c.heroTitle}
