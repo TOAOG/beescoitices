@@ -23,7 +23,7 @@ export type SiteContent = {
 };
 
 export const defaultContent: SiteContent = {
-  brand: "Beesuki",
+  brand: "Beescoitices",
   heroTitle: "Doces & Salgados que dão um zumbido de felicidade 🐝",
   heroSubtitle:
     "Direto da nossa colmeia para a sua mesa: brigadeiros, bolos de mel, salgadinhos e muito mais — feitos com carinho e mel de verdade.",
@@ -41,10 +41,10 @@ export const defaultContent: SiteContent = {
   contactTitle: "Entre em contato",
   contactText: "Faça seu pedido ou tire dúvidas pelo WhatsApp. Respondemos rapidinho!",
   whatsappNumber: "5511999999999",
-  whatsappMessage: "Olá Beesuki! Gostaria de fazer um pedido 🍯",
+  whatsappMessage: "Olá Beescoitices! Gostaria de fazer um pedido 🍯",
 };
 
-const STORAGE_KEY = "beesuki:content:v1";
+const STORAGE_KEY = "beescoitices:content:v1";
 
 function read(): SiteContent {
   if (typeof window === "undefined") return defaultContent;
@@ -88,9 +88,9 @@ export function buildWhatsappUrl(number: string, message: string) {
   return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
 }
 
-export const ADMIN_USER = "Beesuki";
+export const ADMIN_USER = "Beescoitices";
 export const ADMIN_PASS = "Dreemurr10!";
-const AUTH_KEY = "beesuki:auth";
+const AUTH_KEY = "beescoitices:auth";
 
 export function login(user: string, pass: string) {
   if (user === ADMIN_USER && pass === ADMIN_PASS) {
