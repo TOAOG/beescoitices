@@ -1,0 +1,316 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
+import {
+  defaultContent,
+  isLoggedIn,
+  login,
+  logout,
+  resetContent,
+  saveContent,
+  useSiteContent,
+  type GalleryItem,
+  type SiteContent,
+} from "@/lib/site-content";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [{ title: "Admin — Beesuki" }] }),
+  component: AdminPage,
+});
+
+function AdminPage() {
+  const [authed, setAuthed] = useState(false);
+  useEffect(() => setAuthed(isLoggedIn()), []);
+  return authed ? <AdminEditor onLogout={() => setAuthed(false)} /> : <LoginForm onSuccess={() => setAuthed(true)} />;
+}
+
+function LoginForm({ onSuccess }: { onSuccess: () => void }) {
+  const [user, setUser] = useState("");
+  const [pass, setPass] = useState("");
+  const [err, setErr] = useState("");
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm border-2 border-secondary">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-2xl">
+            🐝 Beesuki Admin
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (login(user, pass)) {
+                toast.success("Bem-vindo(a)!");
+                onSuccess();
+              } else {
+                setErr("Usuário ou senha inválidos");
+              }
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <Label htmlFor="u">Usuário</Label>
+              <Input id="u" value={user} onChange={(e) => setUser(e.target.value)} autoFocus />
+            </div>
+            <div>
+              <Label htmlFor="p">Senha</Label>
+              <Input id="p" type="password" value={pass} onChange={(e) => setPass(e.target.value)} />
+            </div>
+            {err && <p className="text-sm text-destructive">{err}</p>}
+            <Button type="submit" className="w-full">Entrar</Button>
+            <Link to="/" className="block text-center text-sm text-muted-foreground hover:text-accent">
+              ← Voltar ao site
+            </Link>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function fileToDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function AdminEditor({ onLogout }: { onLogout: () => void }) {
+  const current = useSiteContent();
+  const [draft, setDraft] = useState<SiteContent>(current);
+  useEffect(() => setDraft(current), [current]);
+  const heroFileRef = useRef<HTMLInputElement>(null);
+
+  const update = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) =>
+    setDraft((d) => ({ ...d, [k]: v }));
+
+  const updateGallery = (id: string, patch: Partial<GalleryItem>) =>
+    setDraft((d) => ({
+      ...d,
+      gallery: d.gallery.map((g) => (g.id === id ? { ...g, ...patch } : g)),
+    }));
+
+  const removeGallery = (id: string) =>
+    setDraft((d) => ({ ...d, gallery: d.gallery.filter((g) => g.id !== id) }));
+
+  const addGallery = () =>
+    setDraft((d) => ({
+      ...d,
+      gallery: [
+        ...d.gallery,
+        { id: crypto.randomUUID(), src: "", caption: "Nova imagem" },
+      ],
+    }));
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <header className="sticky top-0 z-10 border-b border-border bg-secondary text-secondary-foreground">
+        <div className="container mx-auto flex h-16 items-center justify-between px-4">
+          <h1 className="flex items-center gap-2 text-xl font-bold">🐝 Painel Beesuki</h1>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/">Ver site</Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (confirm("Restaurar conteúdo padrão?")) {
+                  resetContent();
+                  setDraft(defaultContent);
+                  toast.success("Restaurado!");
+                }
+              }}
+            >
+              Restaurar padrão
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                logout();
+                onLogout();
+              }}
+            >
+              Sair
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto space-y-6 px-4 py-8">
+        <Card>
+          <CardHeader><CardTitle>Marca</CardTitle></CardHeader>
+          <CardContent>
+            <Label>Nome da marca</Label>
+            <Input value={draft.brand} onChange={(e) => update("brand", e.target.value)} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Hero (Topo da página)</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Título</Label>
+              <Textarea value={draft.heroTitle} onChange={(e) => update("heroTitle", e.target.value)} />
+            </div>
+            <div>
+              <Label>Subtítulo</Label>
+              <Textarea value={draft.heroSubtitle} onChange={(e) => update("heroSubtitle", e.target.value)} />
+            </div>
+            <div>
+              <Label>Texto do botão</Label>
+              <Input value={draft.heroCta} onChange={(e) => update("heroCta", e.target.value)} />
+            </div>
+            <div>
+              <Label>Imagem do hero</Label>
+              <div className="mt-2 flex items-start gap-4">
+                <img src={draft.heroImage} alt="hero" className="h-32 w-48 rounded-lg border object-cover" />
+                <div className="flex flex-col gap-2">
+                  <input
+                    ref={heroFileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) update("heroImage", await fileToDataUrl(f));
+                    }}
+                  />
+                  <Button variant="outline" onClick={() => heroFileRef.current?.click()}>
+                    Enviar imagem
+                  </Button>
+                  <Input
+                    placeholder="ou cole uma URL"
+                    value={draft.heroImage.startsWith("data:") ? "" : draft.heroImage}
+                    onChange={(e) => update("heroImage", e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Galeria de imagens</CardTitle>
+              <Button size="sm" onClick={addGallery}>+ Adicionar</Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {draft.gallery.map((g) => (
+              <div key={g.id} className="flex items-start gap-4 rounded-lg border p-3">
+                {g.src ? (
+                  <img src={g.src} alt={g.caption} className="h-24 w-24 rounded-md border object-cover" />
+                ) : (
+                  <div className="grid h-24 w-24 place-items-center rounded-md border bg-muted text-muted-foreground">
+                    sem imagem
+                  </div>
+                )}
+                <div className="flex-1 space-y-2">
+                  <Input
+                    placeholder="Legenda"
+                    value={g.caption}
+                    onChange={(e) => updateGallery(g.id, { caption: e.target.value })}
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      id={`f-${g.id}`}
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (f) updateGallery(g.id, { src: await fileToDataUrl(f) });
+                      }}
+                    />
+                    <Button asChild variant="outline" size="sm">
+                      <label htmlFor={`f-${g.id}`} className="cursor-pointer">Enviar imagem</label>
+                    </Button>
+                    <Button variant="destructive" size="sm" onClick={() => removeGallery(g.id)}>
+                      Remover
+                    </Button>
+                  </div>
+                  <Input
+                    placeholder="ou URL da imagem"
+                    value={g.src.startsWith("data:") ? "" : g.src}
+                    onChange={(e) => updateGallery(g.id, { src: e.target.value })}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Quem somos?</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <Label>Título</Label>
+              <Input value={draft.aboutTitle} onChange={(e) => update("aboutTitle", e.target.value)} />
+            </div>
+            <div>
+              <Label>Texto</Label>
+              <Textarea
+                rows={6}
+                value={draft.aboutText}
+                onChange={(e) => update("aboutText", e.target.value)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Contato (WhatsApp)</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <Label>Título da seção</Label>
+              <Input value={draft.contactTitle} onChange={(e) => update("contactTitle", e.target.value)} />
+            </div>
+            <div>
+              <Label>Texto</Label>
+              <Textarea value={draft.contactText} onChange={(e) => update("contactText", e.target.value)} />
+            </div>
+            <div>
+              <Label>Número (com DDI, só dígitos — ex: 5511999999999)</Label>
+              <Input
+                value={draft.whatsappNumber}
+                onChange={(e) => update("whatsappNumber", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>Mensagem pré-preenchida</Label>
+              <Textarea
+                value={draft.whatsappMessage}
+                onChange={(e) => update("whatsappMessage", e.target.value)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="sticky bottom-4 flex justify-end gap-3">
+          <Button variant="outline" onClick={() => setDraft(current)}>
+            Descartar
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => {
+              saveContent(draft);
+              toast.success("Alterações salvas!");
+            }}
+          >
+            💾 Salvar alterações
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
