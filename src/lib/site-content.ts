@@ -31,7 +31,7 @@ export const defaultContent: SiteContent = {
   heroImage: heroDefault,
   aboutTitle: "Quem somos?",
   aboutText:
-    "A Beesuki nasceu do amor por doces caseiros e pela natureza. Inspirados nas abelhinhas trabalhadoras, criamos receitas únicas que misturam o sabor do mel com a tradição brasileira de doces e salgados. Cada produto é feito artesanalmente, com ingredientes selecionados, para adoçar momentos especiais e abastecer festas inesquecíveis.",
+    "A Beescoitices nasceu do amor por doces caseiros e pela natureza. Inspirados nas abelhinhas trabalhadoras, criamos receitas únicas que misturam o sabor do mel com a tradição brasileira de doces e salgados. Cada produto é feito artesanalmente, com ingredientes selecionados, para adoçar momentos especiais e abastecer festas inesquecíveis.",
   gallery: [
     { id: "1", src: g1, caption: "Donut de mel" },
     { id: "2", src: g2, caption: "Salgadinhos quentinhos" },
