@@ -73,14 +73,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Beescoitices! | Doces e Salgados!" },
+      { name: "description", content: "Bateu a fome? A vontade de uma coisa gostosa?
+Então chegou no lugar certo!" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Beescoitices! | Doces e Salgados!" },
+      { property: "og:description", content: "Bateu a fome? A vontade de uma coisa gostosa?
+Então chegou no lugar certo!" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Beescoitices! | Doces e Salgados!" },
+      { name: "twitter:description", content: "Bateu a fome? A vontade de uma coisa gostosa?
+Então chegou no lugar certo!" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hX3YfOm5f4fkaYOz5RdAVw5NAwU2/social-images/social-1778265032807-bee.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hX3YfOm5f4fkaYOz5RdAVw5NAwU2/social-images/social-1778265032807-bee.webp" },
     ],
     links: [
       {
