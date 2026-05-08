@@ -6,13 +6,13 @@ import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Beesuki — Doces & Salgados artesanais 🐝" },
+      { title: "Beescoitices — Doces & Salgados artesanais 🐝" },
       {
         name: "description",
         content:
-          "Beesuki: doces, salgados e bolos artesanais com tema de abelhinhas. Faça seu pedido pelo WhatsApp.",
+          "Beescoitices: doces, salgados e bolos artesanais com tema de abelhinhas. Faça seu pedido pelo WhatsApp.",
       },
-      { property: "og:title", content: "Beesuki — Doces & Salgados artesanais" },
+      { property: "og:title", content: "Beescoitices — Doces & Salgados artesanais" },
       {
         property: "og:description",
         content: "Brigadeiros, bolos de mel e salgadinhos feitos com carinho.",
@@ -215,7 +215,18 @@ function Index() {
 
       <footer className="border-t border-border bg-secondary py-8 text-center text-secondary-foreground">
         <p className="text-sm">
-          © {new Date().getFullYear()} {c.brand} — feito com 🍯 e ❤️
+          © {new Date().getFullYear()} {c.brand}
+        </p>
+        <p className="mt-1 text-sm">
+          Desenvolvido com ❤ e 🍯 por{" "}
+          <a
+            href="https://toaogigio.lovable.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline hover:text-accent"
+          >
+            Giovanni Oliveira
+          </a>
         </p>
       </footer>
     </div>
