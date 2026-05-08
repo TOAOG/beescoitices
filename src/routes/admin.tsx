@@ -19,7 +19,7 @@ import {
 } from "@/lib/site-content";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Beesuki" }] }),
+  head: () => ({ meta: [{ title: "Admin — Beescoitices" }] }),
   component: AdminPage,
 });
 
@@ -38,7 +38,7 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
       <Card className="w-full max-w-sm border-2 border-secondary">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-2xl">
-            🐝 Beesuki Admin
+            🐝 Beescoitices Admin
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -114,7 +114,7 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
     <div className="min-h-screen bg-muted/30">
       <header className="sticky top-0 z-10 border-b border-border bg-secondary text-secondary-foreground">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <h1 className="flex items-center gap-2 text-xl font-bold">🐝 Painel Beesuki</h1>
+          <h1 className="flex items-center gap-2 text-xl font-bold">🐝 Painel Beescoitices</h1>
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
               <Link to="/">Ver site</Link>
