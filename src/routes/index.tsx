@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 
@@ -26,6 +26,7 @@ function Index() {
   const c = useSiteContent();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
+  const [showBee, setShowBee] = useState(true);
 
   useEffect(() => {
     if (c.gallery.length === 0) return;
@@ -36,8 +37,31 @@ function Index() {
     return () => clearInterval(id);
   }, [c.gallery.length]);
 
+  useEffect(() => {
+    const t = setTimeout(() => setShowBee(false), 5200);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in-view");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [c.gallery.length]);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {showBee && <div className="bee-fly" aria-hidden="true">🐝</div>}
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -53,9 +77,6 @@ function Index() {
             <a href="#galeria" className="hover:text-accent">Galeria</a>
             <a href="#sobre" className="hover:text-accent">Quem somos</a>
             <a href="#contato" className="hover:text-accent">Contato</a>
-            <Link to="/admin" className="text-muted-foreground hover:text-accent">
-              Admin
-            </Link>
           </nav>
           <Button asChild variant="default" size="sm">
             <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -80,7 +101,7 @@ function Index() {
           }}
         />
         <div className="container relative mx-auto grid gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center reveal in-view">
             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
               🍪 Um mundo de delícias te espera!
             </span>
@@ -101,7 +122,7 @@ function Index() {
               </Button>
             </div>
           </div>
-          <div className="relative">
+          <div className="relative reveal in-view" style={{ animationDelay: "0.2s" }}>
             <div
               className="overflow-hidden rounded-3xl border-4 border-secondary"
               style={{ boxShadow: "var(--shadow-honey)" }}
@@ -120,7 +141,7 @@ function Index() {
 
       {/* Gallery */}
       <section id="galeria" className="container mx-auto px-4 py-20">
-        <div className="mb-10 text-center">
+        <div className="mb-10 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">Nossa Colmeia de Sabores</h2>
           <p className="mt-2 text-muted-foreground">
             Uma seleção das nossas delícias mais pedidas.
@@ -128,7 +149,7 @@ function Index() {
         </div>
 
         {c.gallery.length > 0 && (
-          <div className="grid gap-6 md:grid-cols-[2fr,3fr]">
+          <div className="grid gap-6 md:grid-cols-[2fr,3fr] reveal">
             <div
               className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary"
               style={{ boxShadow: "var(--shadow-honey)" }}
@@ -178,7 +199,7 @@ function Index() {
         className="border-y border-border"
         style={{ background: "var(--hive)" }}
       >
-        <div className="container mx-auto grid gap-10 px-4 py-20 md:grid-cols-2 md:items-center">
+        <div className="container mx-auto grid gap-10 px-4 py-20 md:grid-cols-2 md:items-center reveal">
           <div className="text-6xl md:text-9xl">🐝🍯</div>
           <div className="text-secondary-foreground">
             <h2 className="text-3xl font-extrabold text-primary md:text-4xl">
@@ -193,7 +214,7 @@ function Index() {
 
       {/* Contact */}
       <section id="contato" className="container mx-auto px-4 py-20">
-        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12"
+        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
           <h2 className="text-3xl font-extrabold md:text-4xl">{c.contactTitle}</h2>
