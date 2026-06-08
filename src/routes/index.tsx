@@ -26,21 +26,16 @@ function Index() {
   const c = useSiteContent();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
-  const [showBee, setShowBee] = useState(true);
+  const mainViewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (c.gallery.length === 0) return;
     const id = setInterval(
       () => setActive((i) => (i + 1) % c.gallery.length),
-      3500,
+      6500,
     );
     return () => clearInterval(id);
   }, [c.gallery.length]);
-
-  useEffect(() => {
-    const t = setTimeout(() => setShowBee(false), 5200);
-    return () => clearTimeout(t);
-  }, []);
 
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
@@ -59,9 +54,14 @@ function Index() {
     return () => io.disconnect();
   }, [c.gallery.length]);
 
+  const handleThumbClick = (i: number) => {
+    setActive(i);
+    mainViewRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {showBee && <div className="bee-fly" aria-hidden="true">🐝</div>}
+      <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -123,18 +123,18 @@ function Index() {
             </div>
           </div>
           <div className="relative reveal in-view" style={{ animationDelay: "0.2s" }}>
-            <div
-              className="overflow-hidden rounded-3xl border-4 border-secondary"
-              style={{ boxShadow: "var(--shadow-honey)" }}
-            >
-              <img
-                src={c.heroImage}
-                alt={c.heroTitle}
-                className="h-full w-full object-cover"
-                width={1536}
-                height={1024}
-              />
-            </div>
+            {c.heroImage && (
+              <div
+                className="overflow-hidden rounded-3xl border-4 border-secondary"
+                style={{ boxShadow: "var(--shadow-honey)" }}
+              >
+                <img
+                  src={c.heroImage}
+                  alt={c.heroTitle}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -151,6 +151,7 @@ function Index() {
         {c.gallery.length > 0 && (
           <div className="grid gap-6 md:grid-cols-[2fr,3fr] reveal">
             <div
+              ref={mainViewRef}
               className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary"
               style={{ boxShadow: "var(--shadow-honey)" }}
             >
@@ -167,13 +168,18 @@ function Index() {
               ))}
               <div className="absolute bottom-0 left-0 right-0 bg-secondary/90 px-4 py-3 text-secondary-foreground">
                 <p className="text-lg font-bold">{c.gallery[active]?.caption}</p>
+                {c.gallery[active]?.description && (
+                  <p className="mt-1 text-sm text-secondary-foreground/80">
+                    {c.gallery[active]?.description}
+                  </p>
+                )}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
               {c.gallery.map((g, i) => (
                 <button
                   key={g.id}
-                  onClick={() => setActive(i)}
+                  onClick={() => handleThumbClick(i)}
                   className={`group relative aspect-square overflow-hidden rounded-2xl border-2 transition ${
                     i === active
                       ? "border-accent ring-4 ring-accent/40"
@@ -200,7 +206,19 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div className="container mx-auto grid gap-10 px-4 py-20 md:grid-cols-2 md:items-center reveal">
-          <div className="text-6xl md:text-9xl">🐝🍯</div>
+          <div className="flex items-center justify-center">
+            {c.aboutImage ? (
+              <img
+                src={c.aboutImage}
+                alt={c.aboutTitle}
+                className="max-h-80 w-auto object-contain"
+              />
+            ) : (
+              <div className="grid h-64 w-64 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-primary/60">
+                Adicione um PNG no admin
+              </div>
+            )}
+          </div>
           <div className="text-secondary-foreground">
             <h2 className="text-3xl font-extrabold text-primary md:text-4xl">
               {c.aboutTitle}
