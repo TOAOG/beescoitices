@@ -221,6 +221,11 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
                     value={g.caption}
                     onChange={(e) => updateGallery(g.id, { caption: e.target.value })}
                   />
+                  <Textarea
+                    placeholder="Descrição do doce/salgado"
+                    value={g.description}
+                    onChange={(e) => updateGallery(g.id, { description: e.target.value })}
+                  />
                   <div className="flex gap-2">
                     <input
                       type="file"
