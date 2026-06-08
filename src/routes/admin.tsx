@@ -106,7 +106,7 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
       ...d,
       gallery: [
         ...d.gallery,
-        { id: crypto.randomUUID(), src: "", caption: "Nova imagem" },
+        { id: crypto.randomUUID(), src: "", caption: "Nova imagem", description: "" },
       ],
     }));
 
@@ -221,6 +221,11 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
                     value={g.caption}
                     onChange={(e) => updateGallery(g.id, { caption: e.target.value })}
                   />
+                  <Textarea
+                    placeholder="Descrição do doce/salgado"
+                    value={g.description}
+                    onChange={(e) => updateGallery(g.id, { description: e.target.value })}
+                  />
                   <div className="flex gap-2">
                     <input
                       type="file"
@@ -263,6 +268,91 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
                 rows={6}
                 value={draft.aboutText}
                 onChange={(e) => update("aboutText", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>Imagem PNG (Quem somos)</Label>
+              <div className="mt-2 flex items-start gap-4">
+                {draft.aboutImage ? (
+                  <img src={draft.aboutImage} alt="about" className="h-32 w-32 rounded-lg border object-contain bg-muted" />
+                ) : (
+                  <div className="grid h-32 w-32 place-items-center rounded-lg border bg-muted text-xs text-muted-foreground">sem imagem</div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="about-img"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) update("aboutImage", await fileToDataUrl(f));
+                    }}
+                  />
+                  <Button asChild variant="outline">
+                    <label htmlFor="about-img" className="cursor-pointer">Enviar PNG</label>
+                  </Button>
+                  <Input
+                    placeholder="ou cole uma URL"
+                    value={draft.aboutImage.startsWith("data:") ? "" : draft.aboutImage}
+                    onChange={(e) => update("aboutImage", e.target.value)}
+                  />
+                  {draft.aboutImage && (
+                    <Button variant="outline" size="sm" onClick={() => update("aboutImage", "")}>
+                      Remover
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Abelhinha voadora 🐝</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <Label>Imagem PNG da abelhinha</Label>
+              <div className="mt-2 flex items-start gap-4">
+                {draft.beeImage ? (
+                  <img src={draft.beeImage} alt="bee" className="h-20 w-20 rounded-lg border object-contain bg-muted" />
+                ) : (
+                  <div className="grid h-20 w-20 place-items-center rounded-lg border bg-muted text-xs text-muted-foreground">sem PNG</div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="bee-img"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) update("beeImage", await fileToDataUrl(f));
+                    }}
+                  />
+                  <Button asChild variant="outline">
+                    <label htmlFor="bee-img" className="cursor-pointer">Enviar PNG</label>
+                  </Button>
+                  <Input
+                    placeholder="ou cole uma URL"
+                    value={draft.beeImage.startsWith("data:") ? "" : draft.beeImage}
+                    onChange={(e) => update("beeImage", e.target.value)}
+                  />
+                  {draft.beeImage && (
+                    <Button variant="outline" size="sm" onClick={() => update("beeImage", "")}>
+                      Remover
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div>
+              <Label>Intervalo entre voos (segundos)</Label>
+              <Input
+                type="number"
+                min={5}
+                value={draft.beeIntervalSec}
+                onChange={(e) => update("beeIntervalSec", Number(e.target.value) || 20)}
               />
             </div>
           </CardContent>
