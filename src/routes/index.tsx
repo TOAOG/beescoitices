@@ -254,7 +254,16 @@ function Index() {
 
       <footer className="border-t border-border bg-secondary py-8 text-center text-secondary-foreground">
         <p className="text-sm">
-          © {new Date().getFullYear()} {c.brand}
+          © {new Date().getFullYear()} {c.brand}, idealizado por{" "}
+          <a
+            href="https://melpoletini.lovable.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline hover:text-accent"
+          >
+            Mel Thayanne Poletini de Paula
+          </a>
+          !
         </p>
         <p className="mt-1 text-sm">
           Desenvolvido com ❤ e 🍯 por{" "}
@@ -287,7 +296,7 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
     let segIdx = 0;
     let segStart = 0;
     let segDur = 0;
-    const speed = 0.25; // px per ms
+    const speed = 0.12; // px per ms
 
     const startFlight = () => {
       const w = window.innerWidth;
@@ -332,7 +341,8 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
       const x = a.x + (b.x - a.x) * p;
       const y = a.y + (b.y - a.y) * p;
       setPos({ x, y });
-      setRot(Math.sin(t / 120) * 12 + (b.x > a.x ? 0 : 180));
+      const angle = Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
+      setRot(angle + 90);
       if (p >= 1) {
         segIdx++;
         segStart = t;
