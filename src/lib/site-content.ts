@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import heroDefault from "@/assets/hero-bee.jpg";
-import g1 from "@/assets/gallery-1.jpg";
-import g2 from "@/assets/gallery-2.jpg";
-import g3 from "@/assets/gallery-3.jpg";
-import g4 from "@/assets/gallery-4.jpg";
 
-export type GalleryItem = { id: string; src: string; caption: string };
+export type GalleryItem = {
+  id: string;
+  src: string;
+  caption: string;
+  description: string;
+};
 
 export type SiteContent = {
   brand: string;
@@ -15,11 +15,14 @@ export type SiteContent = {
   heroImage: string;
   aboutTitle: string;
   aboutText: string;
+  aboutImage: string;
   gallery: GalleryItem[];
   contactTitle: string;
   contactText: string;
   whatsappNumber: string;
   whatsappMessage: string;
+  beeImage: string;
+  beeIntervalSec: number;
 };
 
 export const defaultContent: SiteContent = {
@@ -28,20 +31,18 @@ export const defaultContent: SiteContent = {
   heroSubtitle:
     "Direto da nossa colmeia para a sua mesa: brigadeiros, bolos de mel, salgadinhos e muito mais — feitos com carinho e mel de verdade.",
   heroCta: "Fazer pedido pelo WhatsApp",
-  heroImage: heroDefault,
+  heroImage: "",
   aboutTitle: "Quem somos?",
   aboutText:
     "A Beescoitices nasceu do amor por doces caseiros e pela natureza. Inspirados nas abelhinhas trabalhadoras, criamos receitas únicas que misturam o sabor do mel com a tradição brasileira de doces e salgados. Cada produto é feito artesanalmente, com ingredientes selecionados, para adoçar momentos especiais e abastecer festas inesquecíveis.",
-  gallery: [
-    { id: "1", src: g1, caption: "Donut de mel" },
-    { id: "2", src: g2, caption: "Salgadinhos quentinhos" },
-    { id: "3", src: g3, caption: "Bolo de mel" },
-    { id: "4", src: g4, caption: "Caixa de brigadeiros" },
-  ],
+  aboutImage: "",
+  gallery: [],
   contactTitle: "Entre em contato",
   contactText: "Faça seu pedido ou tire dúvidas pelo WhatsApp. Respondemos rapidinho!",
   whatsappNumber: "5511999999999",
   whatsappMessage: "Olá Beescoitices! Gostaria de fazer um pedido 🍯",
+  beeImage: "",
+  beeIntervalSec: 20,
 };
 
 const STORAGE_KEY = "beescoitices:content:v1";
