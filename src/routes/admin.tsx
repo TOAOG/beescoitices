@@ -106,7 +106,7 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
       ...d,
       gallery: [
         ...d.gallery,
-        { id: crypto.randomUUID(), src: "", caption: "Nova imagem" },
+        { id: crypto.randomUUID(), src: "", caption: "Nova imagem", description: "" },
       ],
     }));
 
