@@ -2,6 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
+import Lenis from "lenis";
+
+function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.606 3.41 4.554 4.34.616.287 2.035.888 2.72.888.817 0 2.542-.515 2.542-1.834 0-.688-.16-1.16-.833-1.203-.24-.014-.487-.087-.72-.087zM16.005 6.166C10.526 6.166 6.055 10.638 6.055 16.13c0 1.834.502 3.638 1.462 5.185L6 26.32l5.18-1.475a9.895 9.895 0 0 0 4.825 1.234c5.478 0 9.94-4.474 9.94-9.95 0-5.478-4.462-9.963-9.94-9.963zm0 18.204a8.13 8.13 0 0 1-4.24-1.176l-.298-.187-3.079.876.87-2.977-.2-.316a8.123 8.123 0 0 1-1.276-4.4c0-4.516 3.706-8.208 8.223-8.208 4.516 0 8.208 3.692 8.208 8.208 0 4.517-3.692 8.18-8.208 8.18z"/>
+    </svg>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +35,33 @@ function Index() {
   const c = useSiteContent();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
+  const [progress, setProgress] = useState(0);
   const mainViewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    let raf = 0;
+    const tick = (t: number) => {
+      lenis.raf(t);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onScroll = () => {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      setProgress(total > 0 ? (h.scrollTop / total) * 100 : 0);
+    };
+    lenis.on("scroll", onScroll);
+    onScroll();
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     if (c.gallery.length === 0) return;
@@ -78,12 +113,17 @@ function Index() {
             <a href="#sobre" className="hover:text-accent">Quem somos</a>
             <a href="#contato" className="hover:text-accent">Contato</a>
           </nav>
-          <Button asChild variant="default" size="sm">
+          <Button asChild variant="default" size="sm" className="gap-2">
             <a href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon className="h-4 w-4" />
               WhatsApp
             </a>
           </Button>
         </div>
+        <div
+          className="absolute bottom-0 left-0 h-1 bg-accent transition-[width] duration-100 ease-out"
+          style={{ width: `${progress}%` }}
+        />
       </header>
 
       {/* Hero */}
@@ -100,20 +140,29 @@ function Index() {
             backgroundSize: "60px 60px",
           }}
         />
-        <div className="container relative mx-auto grid gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div className="flex flex-col justify-center reveal in-view">
-            <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
+        <div className="container relative mx-auto flex min-h-[85vh] flex-col items-center justify-center px-4 py-24 text-center md:py-40">
+          <div className="reveal in-view flex flex-col items-center">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
               🍪 Um mundo de delícias te espera!
             </span>
-            <h1 className="text-4xl font-extrabold leading-tight text-secondary md:text-6xl">
+            <h1 className="max-w-5xl text-5xl font-extrabold leading-tight text-secondary md:text-7xl lg:text-8xl">
               {c.heroTitle}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-secondary/80">
+            <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
               {c.heroSubtitle}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="secondary">
+            {c.heroImage && (
+              <div
+                className="mt-12 w-full max-w-3xl overflow-hidden rounded-3xl border-4 border-secondary"
+                style={{ boxShadow: "var(--shadow-honey)" }}
+              >
+                <img src={c.heroImage} alt={c.heroTitle} className="h-full w-full object-cover" />
+              </div>
+            )}
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
+                  <WhatsappIcon />
                   {c.heroCta}
                 </a>
               </Button>
@@ -122,26 +171,12 @@ function Index() {
               </Button>
             </div>
           </div>
-          <div className="relative reveal in-view" style={{ animationDelay: "0.2s" }}>
-            {c.heroImage && (
-              <div
-                className="overflow-hidden rounded-3xl border-4 border-secondary"
-                style={{ boxShadow: "var(--shadow-honey)" }}
-              >
-                <img
-                  src={c.heroImage}
-                  alt={c.heroTitle}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
-          </div>
         </div>
       </section>
 
       {/* Gallery */}
-      <section id="galeria" className="container mx-auto px-4 py-20">
-        <div className="mb-10 text-center reveal">
+      <section id="galeria" className="container mx-auto px-4 py-32 md:py-48">
+        <div className="mb-16 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">Nossa Colmeia de Sabores</h2>
           <p className="mt-2 text-muted-foreground">
             Uma seleção das nossas delícias mais pedidas.
@@ -205,7 +240,7 @@ function Index() {
         className="border-y border-border"
         style={{ background: "var(--hive)" }}
       >
-        <div className="container mx-auto grid gap-10 px-4 py-20 md:grid-cols-2 md:items-center reveal">
+        <div className="container mx-auto grid gap-10 px-4 py-32 md:grid-cols-2 md:items-center md:py-48 reveal">
           <div className="flex items-center justify-center">
             {c.aboutImage ? (
               <img
@@ -230,8 +265,31 @@ function Index() {
         </div>
       </section>
 
+      {/* Carousel */}
+      {c.carousel.length > 0 && (
+        <section className="overflow-hidden border-b border-border py-24 md:py-32">
+          <div className="mb-12 text-center reveal">
+            <h2 className="text-3xl font-extrabold md:text-4xl">Mais delícias</h2>
+            <p className="mt-2 text-muted-foreground">Passe o mouse para pausar.</p>
+          </div>
+          <div className="relative">
+            <div className="carousel-track flex w-max gap-6">
+              {[...c.carousel, ...c.carousel].map((src, i) => (
+                <div
+                  key={i}
+                  className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
+                  style={{ boxShadow: "var(--shadow-honey)" }}
+                >
+                  <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Contact */}
-      <section id="contato" className="container mx-auto px-4 py-20">
+      <section id="contato" className="container mx-auto px-4 py-32 md:py-48">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
@@ -240,15 +298,13 @@ function Index() {
           <Button
             asChild
             size="lg"
-            className="mt-8 h-14 px-8 text-lg font-bold"
+            className="mt-8 h-14 gap-2 px-8 text-lg font-bold"
           >
             <a href={wa} target="_blank" rel="noopener noreferrer">
-              💬 Chamar no WhatsApp
+              <WhatsappIcon className="h-6 w-6" />
+              Chamar no WhatsApp
             </a>
           </Button>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {c.whatsappNumber}
-          </p>
         </div>
       </section>
 

@@ -17,6 +17,7 @@ export type SiteContent = {
   aboutText: string;
   aboutImage: string;
   gallery: GalleryItem[];
+  carousel: string[];
   contactTitle: string;
   contactText: string;
   whatsappNumber: string;
@@ -37,6 +38,7 @@ export const defaultContent: SiteContent = {
     "A Beescoitices nasceu do amor por doces caseiros e pela natureza. Inspirados nas abelhinhas trabalhadoras, criamos receitas únicas que misturam o sabor do mel com a tradição brasileira de doces e salgados. Cada produto é feito artesanalmente, com ingredientes selecionados, para adoçar momentos especiais e abastecer festas inesquecíveis.",
   aboutImage: "",
   gallery: [],
+  carousel: [],
   contactTitle: "Entre em contato",
   contactText: "Faça seu pedido ou tire dúvidas pelo WhatsApp. Respondemos rapidinho!",
   whatsappNumber: "5511999999999",
