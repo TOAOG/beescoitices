@@ -86,7 +86,15 @@ function fileToDataUrl(file: File) {
 function AdminEditor({ onLogout }: { onLogout: () => void }) {
   const current = useSiteContent();
   const [draft, setDraft] = useState<SiteContent>(current);
-  useEffect(() => setDraft(current), [current]);
+  const initialized = useRef(false);
+  // Sync draft from persisted content only once on first hydration,
+  // otherwise user edits get wiped every time saveContent dispatches an event.
+  useEffect(() => {
+    if (!initialized.current) {
+      setDraft(current);
+      initialized.current = true;
+    }
+  }, [current]);
   const heroFileRef = useRef<HTMLInputElement>(null);
 
   const update = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) =>
