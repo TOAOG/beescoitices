@@ -73,7 +73,9 @@ function Index() {
   }, [c.gallery.length]);
 
   useEffect(() => {
-    const els = document.querySelectorAll(".reveal");
+    const els = document.querySelectorAll(
+      ".reveal, .reveal-left, .reveal-right, .reveal-zoom, .reveal-blur",
+    );
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -83,7 +85,7 @@ function Index() {
           }
         });
       },
-      { threshold: 0.15 },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -179,7 +181,10 @@ function Index() {
       </section>
 
       {/* Gallery */}
-      <section id="galeria" className="container mx-auto px-4 py-48 md:py-64">
+      <section
+        id="galeria"
+        className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-blur"
+      >
         <div className="mb-20 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">{c.galleryTitle}</h2>
           <p className="mt-2 text-muted-foreground">{c.gallerySubtitle}</p>
@@ -241,12 +246,12 @@ function Index() {
       {/* About */}
       <section
         id="sobre"
-        className="relative overflow-hidden border-y border-border"
+        className="relative overflow-hidden border-y border-border reveal-zoom"
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
-        <div className="container relative mx-auto grid gap-10 px-4 py-48 md:grid-cols-2 md:items-center md:py-64 reveal">
-          <div className="flex items-center justify-center">
+        <div className="container relative mx-auto grid gap-10 px-4 py-48 md:grid-cols-2 md:items-center md:py-64">
+          <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
               <img
                 src={c.aboutImage}
@@ -259,7 +264,7 @@ function Index() {
               </div>
             )}
           </div>
-          <div className="text-secondary-foreground">
+          <div className="reveal-right text-secondary-foreground">
             <h2 className="text-3xl font-extrabold text-primary md:text-4xl">
               {c.aboutTitle}
             </h2>
@@ -272,7 +277,7 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="overflow-hidden border-b border-border py-40 md:py-56">
+        <section className="section-fade-top overflow-hidden border-b border-border py-40 md:py-56 reveal-blur">
           <div className="mb-16 text-center reveal">
             <h2 className="text-3xl font-extrabold md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
@@ -282,7 +287,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="container mx-auto px-4 py-48 md:py-64">
+      <section id="contato" className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-zoom">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
