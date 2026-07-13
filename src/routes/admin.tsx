@@ -316,11 +316,6 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Abelhinha voadora 🐝</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-          </CardContent>
-        </Card>
-        <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Carrossel (abaixo de "Quem somos?")</CardTitle>
@@ -365,8 +360,8 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
             )}
           </CardContent>
         </Card>
-        <Card style={{ display: "none" }}>
-          <CardHeader><CardTitle>Abelhinha voadora (duplicated)</CardTitle></CardHeader>
+        <Card>
+          <CardHeader><CardTitle>Abelhinha voadora 🐝</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <div>
               <Label>Imagem PNG da abelhinha</Label>
