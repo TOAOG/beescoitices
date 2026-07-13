@@ -342,7 +342,17 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Título da seção</Label>
+                <Input value={draft.carouselTitle} onChange={(e) => update("carouselTitle", e.target.value)} />
+              </div>
+              <div>
+                <Label>Subtítulo da seção</Label>
+                <Input value={draft.carouselSubtitle} onChange={(e) => update("carouselSubtitle", e.target.value)} />
+              </div>
+            </div>
             {draft.carousel.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhuma imagem no carrossel ainda.</p>
             ) : (
