@@ -110,6 +110,13 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
       ],
     }));
 
+  const addCarousel = async (file: File) => {
+    const src = await fileToDataUrl(file);
+    setDraft((d) => ({ ...d, carousel: [...d.carousel, src] }));
+  };
+  const removeCarousel = (idx: number) =>
+    setDraft((d) => ({ ...d, carousel: d.carousel.filter((_, i) => i !== idx) }));
+
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="sticky top-0 z-10 border-b border-border bg-secondary text-secondary-foreground">
@@ -310,6 +317,56 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
 
         <Card>
           <CardHeader><CardTitle>Abelhinha voadora 🐝</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Carrossel (abaixo de "Quem somos?")</CardTitle>
+              <div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  id="carousel-add"
+                  className="hidden"
+                  multiple
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    for (const f of files) await addCarousel(f);
+                    e.target.value = "";
+                  }}
+                />
+                <Button asChild size="sm">
+                  <label htmlFor="carousel-add" className="cursor-pointer">+ Adicionar imagens</label>
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {draft.carousel.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhuma imagem no carrossel ainda.</p>
+            ) : (
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                {draft.carousel.map((src, i) => (
+                  <div key={i} className="relative">
+                    <img src={src} alt="" className="aspect-square w-full rounded-md border object-cover" />
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="absolute right-1 top-1 h-6 px-2 text-xs"
+                      onClick={() => removeCarousel(i)}
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        <Card style={{ display: "none" }}>
+          <CardHeader><CardTitle>Abelhinha voadora (duplicated)</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <div>
               <Label>Imagem PNG da abelhinha</Label>
