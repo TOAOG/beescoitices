@@ -177,17 +177,9 @@ html {
   html { scroll-behavior: auto; }
 }
 
-@keyframes carousel-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.carousel-track {
-  animation: carousel-scroll 40s linear infinite;
-}
-
-.carousel-track:hover {
-  animation-play-state: paused;
+@keyframes zoomPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* Reusable honeycomb texture — tileable, no overlap */
