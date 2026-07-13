@@ -133,11 +133,11 @@ function Index() {
         style={{ background: "var(--gradient-honey)" }}
       >
         <div
-          className="absolute inset-0 opacity-30"
+          className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 20%, oklch(0.18 0.02 80 / 0.15) 0 8px, transparent 9px), radial-gradient(circle at 70% 60%, oklch(0.18 0.02 80 / 0.1) 0 6px, transparent 7px)",
-            backgroundSize: "60px 60px",
+              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 96' fill='none' stroke='%231a1613' stroke-width='1.4' stroke-opacity='0.5'><polygon points='28,2 54,17 54,47 28,62 2,47 2,17'/><polygon points='28,50 54,65 54,95 28,110 2,95 2,65'/><polygon points='0,2 26,17 26,47 0,62' /><polygon points='56,2 82,17 82,47 56,62'/></svg>\")",
+            backgroundSize: "56px 96px",
           }}
         />
         <div className="container relative mx-auto flex min-h-[85vh] flex-col items-center justify-center px-4 py-24 text-center md:py-40">
@@ -145,8 +145,9 @@ function Index() {
             <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
               🍪 Um mundo de delícias te espera!
             </span>
-            <h1 className="max-w-5xl text-5xl font-extrabold leading-tight text-secondary md:text-7xl lg:text-8xl">
-              {c.heroTitle}
+            <h1 className="max-w-5xl text-6xl font-extrabold leading-none tracking-tight md:text-8xl lg:text-9xl">
+              <span className="text-primary" style={{ textShadow: "0 4px 0 var(--hive)" }}>Bee</span>
+              <span className="text-secondary">scoitices</span>
             </h1>
             <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
               {c.heroSubtitle}
