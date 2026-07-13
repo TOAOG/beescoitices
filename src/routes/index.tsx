@@ -181,10 +181,8 @@ function Index() {
       {/* Gallery */}
       <section id="galeria" className="container mx-auto px-4 py-48 md:py-64">
         <div className="mb-20 text-center reveal">
-          <h2 className="text-3xl font-extrabold md:text-4xl">Nossa Colmeia de Sabores</h2>
-          <p className="mt-2 text-muted-foreground">
-            Uma seleção das nossas delícias mais pedidas.
-          </p>
+          <h2 className="text-3xl font-extrabold md:text-4xl">{c.galleryTitle}</h2>
+          <p className="mt-2 text-muted-foreground">{c.gallerySubtitle}</p>
         </div>
 
         {c.gallery.length > 0 && (
@@ -276,22 +274,10 @@ function Index() {
       {c.carousel.length > 0 && (
         <section className="overflow-hidden border-b border-border py-40 md:py-56">
           <div className="mb-16 text-center reveal">
-            <h2 className="text-3xl font-extrabold md:text-4xl">Mais delícias</h2>
-            <p className="mt-2 text-muted-foreground">Passe o mouse para pausar.</p>
+            <h2 className="text-3xl font-extrabold md:text-4xl">{c.carouselTitle}</h2>
+            <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
           </div>
-          <div className="relative">
-            <div className="carousel-track flex w-max gap-6">
-              {[...c.carousel, ...c.carousel].map((src, i) => (
-                <div
-                  key={i}
-                  className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
-                  style={{ boxShadow: "var(--shadow-honey)" }}
-                >
-                  <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <DraggableCarousel images={c.carousel} />
         </section>
       )}
 
