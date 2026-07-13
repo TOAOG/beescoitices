@@ -202,20 +202,21 @@ html {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-/* Honeycomb grid: staggered hex thumbs */
+/* Honeycomb grid: hex tiles with interlocking rows.
+   Set --hex-cols on the container (default 3). Every other column is
+   shifted down by half the hex height to form a proper honeycomb. */
 .honeycomb {
+  --hex-cols: 3;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem 0.75rem;
+  grid-template-columns: repeat(var(--hex-cols), 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.75rem;
 }
-.honeycomb > *:nth-child(3n+2) {
-  transform: translateY(50%);
+.honeycomb > * {
+  aspect-ratio: 1 / 1.1547; /* pointy-top hex ratio */
 }
-@media (min-width: 640px) {
-  .honeycomb { grid-template-columns: repeat(4, 1fr); }
-  .honeycomb > * { transform: none; }
-  .honeycomb > *:nth-child(8n+5),
-  .honeycomb > *:nth-child(8n+6),
-  .honeycomb > *:nth-child(8n+7),
-  .honeycomb > *:nth-child(8n+8) { transform: translateY(50%); }
-}
+/* Offset even columns by 50% of a tile. Because grid fills row-by-row,
+   we target items whose column index is even (2, 4, 6, ...). */
+.honeycomb.cols-3 > *:nth-child(3n+2) { margin-top: 50%; margin-bottom: -50%; }
+.honeycomb.cols-4 > *:nth-child(4n+2),
+.honeycomb.cols-4 > *:nth-child(4n+4) { margin-top: 50%; margin-bottom: -50%; }
