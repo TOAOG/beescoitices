@@ -459,3 +459,137 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
     </>
   );
 }
+
+function DraggableCarousel({ images }: { images: string[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const pausedRef = useRef(false);
+  const draggingRef = useRef(false);
+  const dragStartX = useRef(0);
+  const dragStartOffset = useRef(0);
+  const widthRef = useRef(0);
+  const [zoomed, setZoomed] = useState<string | null>(null);
+  const zoomTimer = useRef<number | null>(null);
+
+  // Loop the images so drag/scroll is seamless
+  const loop = [...images, ...images, ...images];
+
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const speed = 30; // px/sec
+
+    const measure = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      // width of one full copy of images
+      widthRef.current = track.scrollWidth / 3;
+      offsetRef.current = widthRef.current; // start in middle copy
+    };
+    measure();
+    window.addEventListener("resize", measure);
+
+    const tick = (t: number) => {
+      const dt = (t - last) / 1000;
+      last = t;
+      if (!pausedRef.current && !draggingRef.current && widthRef.current > 0) {
+        offsetRef.current += speed * dt;
+      }
+      // wrap to keep offset within [0, width*2]
+      if (widthRef.current > 0) {
+        while (offsetRef.current >= widthRef.current * 2) offsetRef.current -= widthRef.current;
+        while (offsetRef.current < 0) offsetRef.current += widthRef.current;
+      }
+      if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${-offsetRef.current}px,0,0)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [images.length]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    draggingRef.current = true;
+    dragStartX.current = e.clientX;
+    dragStartOffset.current = offsetRef.current;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!draggingRef.current) return;
+    const dx = e.clientX - dragStartX.current;
+    offsetRef.current = dragStartOffset.current - dx;
+  };
+  const endDrag = (e: React.PointerEvent) => {
+    if (draggingRef.current) {
+      draggingRef.current = false;
+      try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+  };
+
+  const handleImageClick = (src: string, e: React.MouseEvent) => {
+    // Ignore click if user was actually dragging
+    const moved = Math.abs(e.clientX - dragStartX.current);
+    if (moved > 6) return;
+    setZoomed(src);
+    pausedRef.current = true;
+    if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+    zoomTimer.current = window.setTimeout(() => {
+      setZoomed(null);
+      pausedRef.current = false;
+    }, 3000);
+  };
+
+  return (
+    <>
+      <div
+        className="relative cursor-grab overflow-hidden active:cursor-grabbing select-none"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
+      >
+        <div ref={trackRef} className="flex w-max gap-6 will-change-transform">
+          {loop.map((src, i) => (
+            <button
+              type="button"
+              key={i}
+              onClick={(e) => handleImageClick(src, e)}
+              className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
+              style={{ boxShadow: "var(--shadow-honey)" }}
+            >
+              <img
+                src={src}
+                alt=""
+                className="h-full w-full object-cover pointer-events-none"
+                loading="lazy"
+                draggable={false}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-6 animate-in fade-in"
+          onClick={() => {
+            if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+            setZoomed(null);
+            pausedRef.current = false;
+          }}
+        >
+          <img
+            src={zoomed}
+            alt=""
+            className="max-h-[85vh] max-w-[90vw] rounded-3xl border-4 border-secondary object-contain"
+            style={{ boxShadow: "var(--shadow-honey)", animation: "zoomPop 300ms ease-out" }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
