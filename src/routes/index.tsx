@@ -95,7 +95,13 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground">
+      {/* Global honeycomb texture */}
+      <div
+        aria-hidden
+        className="hex-texture pointer-events-none fixed inset-0 z-0 opacity-[0.12]"
+      />
+      <div className="relative z-10">
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
@@ -132,19 +138,24 @@ function Index() {
         className="relative overflow-hidden border-b border-border"
         style={{ background: "var(--gradient-honey)" }}
       >
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 96' fill='none' stroke='%231a1613' stroke-width='1.4' stroke-opacity='0.5'><polygon points='28,2 54,17 54,47 28,62 2,47 2,17'/><polygon points='28,50 54,65 54,95 28,110 2,95 2,65'/><polygon points='0,2 26,17 26,47 0,62' /><polygon points='56,2 82,17 82,47 56,62'/></svg>\")",
-            backgroundSize: "56px 96px",
-          }}
-        />
-        <div className="container relative mx-auto flex min-h-[85vh] flex-col items-center justify-center px-4 py-24 text-center md:py-40">
+        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
+        <div className="container relative mx-auto flex min-h-[92vh] flex-col items-center justify-center px-4 py-32 text-center md:py-56">
           <div className="reveal in-view flex flex-col items-center">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
               🍪 Um mundo de delícias te espera!
             </span>
+            {c.heroImage && (
+              <div
+                className="mb-10 h-56 w-56 overflow-hidden rounded-full border-4 border-secondary md:h-72 md:w-72"
+                style={{ boxShadow: "var(--shadow-honey)" }}
+              >
+                <img
+                  src={c.heroImage}
+                  alt={c.heroTitle}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
             <h1 className="max-w-5xl text-6xl font-extrabold leading-none tracking-tight md:text-8xl lg:text-9xl">
               <span className="text-primary" style={{ textShadow: "0 4px 0 var(--hive)" }}>Bee</span>
               <span className="text-secondary">scoitices</span>
@@ -152,14 +163,6 @@ function Index() {
             <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
               {c.heroSubtitle}
             </p>
-            {c.heroImage && (
-              <div
-                className="mt-12 w-full max-w-3xl overflow-hidden rounded-3xl border-4 border-secondary"
-                style={{ boxShadow: "var(--shadow-honey)" }}
-              >
-                <img src={c.heroImage} alt={c.heroTitle} className="h-full w-full object-cover" />
-              </div>
-            )}
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -176,8 +179,8 @@ function Index() {
       </section>
 
       {/* Gallery */}
-      <section id="galeria" className="container mx-auto px-4 py-32 md:py-48">
-        <div className="mb-16 text-center reveal">
+      <section id="galeria" className="container mx-auto px-4 py-48 md:py-64">
+        <div className="mb-20 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">Nossa Colmeia de Sabores</h2>
           <p className="mt-2 text-muted-foreground">
             Uma seleção das nossas delícias mais pedidas.
@@ -185,10 +188,10 @@ function Index() {
         </div>
 
         {c.gallery.length > 0 && (
-          <div className="grid gap-6 md:grid-cols-[2fr,3fr] reveal">
+          <div className="grid gap-10 md:grid-cols-[2fr,3fr] reveal">
             <div
               ref={mainViewRef}
-              className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary"
+              className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary self-start"
               style={{ boxShadow: "var(--shadow-honey)" }}
             >
               {c.gallery.map((g, i) => (
@@ -211,16 +214,18 @@ function Index() {
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
+            <div className="honeycomb cols-3 md:cols-3 pb-24">
               {c.gallery.map((g, i) => (
                 <button
                   key={g.id}
                   onClick={() => handleThumbClick(i)}
-                  className={`group relative aspect-square overflow-hidden rounded-2xl border-2 transition ${
+                  aria-label={g.caption}
+                  className={`hex-clip group relative overflow-hidden transition ${
                     i === active
-                      ? "border-accent ring-4 ring-accent/40"
-                      : "border-border hover:border-accent"
+                      ? "ring-4 ring-accent"
+                      : "hover:opacity-90"
                   }`}
+                  style={{ background: "var(--hive)" }}
                 >
                   <img
                     src={g.src}
@@ -238,10 +243,11 @@ function Index() {
       {/* About */}
       <section
         id="sobre"
-        className="border-y border-border"
+        className="relative overflow-hidden border-y border-border"
         style={{ background: "var(--hive)" }}
       >
-        <div className="container mx-auto grid gap-10 px-4 py-32 md:grid-cols-2 md:items-center md:py-48 reveal">
+        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
+        <div className="container relative mx-auto grid gap-10 px-4 py-48 md:grid-cols-2 md:items-center md:py-64 reveal">
           <div className="flex items-center justify-center">
             {c.aboutImage ? (
               <img
@@ -268,8 +274,8 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="overflow-hidden border-b border-border py-24 md:py-32">
-          <div className="mb-12 text-center reveal">
+        <section className="overflow-hidden border-b border-border py-40 md:py-56">
+          <div className="mb-16 text-center reveal">
             <h2 className="text-3xl font-extrabold md:text-4xl">Mais delícias</h2>
             <p className="mt-2 text-muted-foreground">Passe o mouse para pausar.</p>
           </div>
@@ -290,7 +296,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="container mx-auto px-4 py-32 md:py-48">
+      <section id="contato" className="container mx-auto px-4 py-48 md:py-64">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
@@ -334,6 +340,7 @@ function Index() {
           </a>
         </p>
       </footer>
+      </div>
     </div>
   );
 }
