@@ -452,6 +452,44 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
         </Card>
 
         <div className="sticky bottom-4 flex justify-end gap-3">
+          <input
+            type="file"
+            accept="application/json"
+            id="import-json"
+            className="hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              try {
+                const text = await f.text();
+                const data = JSON.parse(text) as Partial<SiteContent>;
+                setDraft((d) => ({ ...d, ...data }));
+                toast.success("JSON importado. Clique em Salvar para aplicar.");
+              } catch {
+                toast.error("Arquivo inválido.");
+              }
+              e.target.value = "";
+            }}
+          />
+          <Button asChild variant="outline">
+            <label htmlFor="import-json" className="cursor-pointer">Importar JSON</label>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(draft, null, 2)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "beescoitices-content.json";
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Exportar JSON
+          </Button>
           <Button variant="outline" onClick={() => setDraft(current)}>
             Descartar
           </Button>
