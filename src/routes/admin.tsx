@@ -7,11 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import {
-  defaultContent,
   isLoggedIn,
   login,
   logout,
-  resetContent,
   saveContent,
   useSiteContent,
   type GalleryItem,
@@ -135,19 +133,6 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
               <Link to="/">Ver site</Link>
             </Button>
             <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (confirm("Restaurar conteúdo padrão?")) {
-                  resetContent();
-                  setDraft(defaultContent);
-                  toast.success("Restaurado!");
-                }
-              }}
-            >
-              Restaurar padrão
-            </Button>
-            <Button
               size="sm"
               onClick={() => {
                 logout();
@@ -216,11 +201,21 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Galeria de imagens</CardTitle>
+              <CardTitle>Galeria — Cardápio</CardTitle>
               <Button size="sm" onClick={addGallery}>+ Adicionar</Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Título da seção</Label>
+                <Input value={draft.galleryTitle} onChange={(e) => update("galleryTitle", e.target.value)} />
+              </div>
+              <div>
+                <Label>Subtítulo da seção</Label>
+                <Input value={draft.gallerySubtitle} onChange={(e) => update("gallerySubtitle", e.target.value)} />
+              </div>
+            </div>
             {draft.gallery.map((g) => (
               <div key={g.id} className="flex items-start gap-4 rounded-lg border p-3">
                 {g.src ? (
@@ -346,7 +341,17 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Título da seção</Label>
+                <Input value={draft.carouselTitle} onChange={(e) => update("carouselTitle", e.target.value)} />
+              </div>
+              <div>
+                <Label>Subtítulo da seção</Label>
+                <Input value={draft.carouselSubtitle} onChange={(e) => update("carouselSubtitle", e.target.value)} />
+              </div>
+            </div>
             {draft.carousel.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhuma imagem no carrossel ainda.</p>
             ) : (
@@ -452,9 +457,10 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
           </Button>
           <Button
             size="lg"
-            onClick={() => {
-              saveContent(draft);
-              toast.success("Alterações salvas!");
+            onClick={async () => {
+              const ok = await saveContent(draft);
+              if (ok) toast.success("Alterações salvas!");
+              else toast.error("Erro ao salvar. Tente reduzir o tamanho das imagens.");
             }}
           >
             💾 Salvar alterações

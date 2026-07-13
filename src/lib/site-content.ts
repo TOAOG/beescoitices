@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
 
 export type GalleryItem = {
   id: string;
@@ -16,7 +17,11 @@ export type SiteContent = {
   aboutTitle: string;
   aboutText: string;
   aboutImage: string;
+  galleryTitle: string;
+  gallerySubtitle: string;
   gallery: GalleryItem[];
+  carouselTitle: string;
+  carouselSubtitle: string;
   carousel: string[];
   contactTitle: string;
   contactText: string;
@@ -37,7 +42,11 @@ export const defaultContent: SiteContent = {
   aboutText:
     "A Beescoitices nasceu do amor por doces caseiros e pela natureza. Inspirados nas abelhinhas trabalhadoras, criamos receitas únicas que misturam o sabor do mel com a tradição brasileira de doces e salgados. Cada produto é feito artesanalmente, com ingredientes selecionados, para adoçar momentos especiais e abastecer festas inesquecíveis.",
   aboutImage: "",
+  galleryTitle: "Nossa Colmeia de Sabores",
+  gallerySubtitle: "Uma seleção das nossas delícias mais pedidas.",
   gallery: [],
+  carouselTitle: "Mais delícias",
+  carouselSubtitle: "Arraste para explorar ou clique para ampliar.",
   carousel: [],
   contactTitle: "Entre em contato",
   contactText: "Faça seu pedido ou tire dúvidas pelo WhatsApp. Respondemos rapidinho!",
@@ -49,38 +58,62 @@ export const defaultContent: SiteContent = {
 
 const STORAGE_KEY = "beescoitices:content:v1";
 
-function read(): SiteContent {
-  if (typeof window === "undefined") return defaultContent;
+let cache: SiteContent = defaultContent;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+if (typeof window !== "undefined") {
+  // Migrate any legacy localStorage payload, then load from IndexedDB.
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultContent;
-    const parsed = JSON.parse(raw);
-    return { ...defaultContent, ...parsed };
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if (legacy) {
+      cache = { ...defaultContent, ...JSON.parse(legacy) };
+    }
   } catch {
-    return defaultContent;
+    // ignore
+  }
+  idbGet(STORAGE_KEY)
+    .then((v) => {
+      if (v && typeof v === "object") {
+        cache = { ...defaultContent, ...(v as Partial<SiteContent>) };
+      }
+      loaded = true;
+      listeners.forEach((fn) => fn());
+    })
+    .catch(() => {
+      loaded = true;
+      listeners.forEach((fn) => fn());
+    });
+}
+
+export async function saveContent(content: SiteContent) {
+  cache = content;
+  listeners.forEach((fn) => fn());
+  try {
+    await idbSet(STORAGE_KEY, content);
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    return true;
+  } catch (e) {
+    console.error("saveContent failed", e);
+    return false;
   }
 }
 
-export function saveContent(content: SiteContent) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
-  window.dispatchEvent(new Event("beesuki:content"));
-}
-
-export function resetContent() {
-  localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new Event("beesuki:content"));
+export async function resetContent() {
+  cache = defaultContent;
+  listeners.forEach((fn) => fn());
+  try { await idbDel(STORAGE_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
 }
 
 export function useSiteContent() {
-  const [content, setContent] = useState<SiteContent>(defaultContent);
+  const [content, setContent] = useState<SiteContent>(cache);
   useEffect(() => {
-    setContent(read());
-    const handler = () => setContent(read());
-    window.addEventListener("beesuki:content", handler);
-    window.addEventListener("storage", handler);
+    const fn = () => setContent(cache);
+    listeners.add(fn);
+    if (loaded) fn();
     return () => {
-      window.removeEventListener("beesuki:content", handler);
-      window.removeEventListener("storage", handler);
+      listeners.delete(fn);
     };
   }, []);
   return content;
