@@ -202,21 +202,19 @@ html {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-/* Honeycomb grid: hex tiles with interlocking rows.
-   Set --hex-cols on the container (default 3). Every other column is
-   shifted down by half the hex height to form a proper honeycomb. */
+/* Honeycomb grid: hex tiles arranged with alternating column offset.
+   Each row of the grid holds N tiles; rows use a negative top margin so
+   pointy-top hex tiles interlock vertically. */
 .honeycomb {
-  --hex-cols: 3;
   display: grid;
-  grid-template-columns: repeat(var(--hex-cols), 1fr);
-  column-gap: 0.75rem;
-  row-gap: 0.75rem;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 0.5rem;
+  row-gap: 0;
 }
 .honeycomb > * {
-  aspect-ratio: 1 / 1.1547; /* pointy-top hex ratio */
+  aspect-ratio: 1 / 1.1547;
 }
-/* Offset even columns by 50% of a tile. Because grid fills row-by-row,
-   we target items whose column index is even (2, 4, 6, ...). */
-.honeycomb.cols-3 > *:nth-child(3n+2) { margin-top: 50%; margin-bottom: -50%; }
-.honeycomb.cols-4 > *:nth-child(4n+2),
-.honeycomb.cols-4 > *:nth-child(4n+4) { margin-top: 50%; margin-bottom: -50%; }
+/* Push middle column down by half a tile to interlock */
+.honeycomb > *:nth-child(3n+2) { transform: translateY(50%); }
+/* Pull each subsequent row up by ~25% so tiles touch */
+.honeycomb > *:nth-child(n+4) { margin-top: -25%; }
