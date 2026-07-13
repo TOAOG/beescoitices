@@ -189,3 +189,32 @@ html {
 .carousel-track:hover {
   animation-play-state: paused;
 }
+
+/* Reusable honeycomb texture — tileable, no overlap */
+.hex-texture {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'><g fill='none' stroke='%231a1613' stroke-width='1.2' stroke-opacity='0.18'><path d='M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z'/><path d='M0 48 L28 64 L28 96'/><path d='M56 48 L28 64'/><path d='M28 96 L56 112'/><path d='M28 96 L0 112'/></g></svg>");
+  background-size: 56px 96px;
+  background-repeat: repeat;
+}
+
+/* Hexagon clip for gallery frames */
+.hex-clip {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+/* Honeycomb grid: hex tiles arranged with alternating column offset.
+   Each row of the grid holds N tiles; rows use a negative top margin so
+   pointy-top hex tiles interlock vertically. */
+.honeycomb {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 0.5rem;
+  row-gap: 0;
+}
+.honeycomb > * {
+  aspect-ratio: 1 / 1.1547;
+}
+/* Push middle column down by half a tile to interlock */
+.honeycomb > *:nth-child(3n+2) { transform: translateY(50%); }
+/* Pull each subsequent row up by ~25% so tiles touch */
+.honeycomb > *:nth-child(n+4) { margin-top: -25%; }
