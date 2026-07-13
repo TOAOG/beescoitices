@@ -107,8 +107,11 @@ export async function resetContent() {
 }
 
 export function useSiteContent() {
-  const [content, setContent] = useState<SiteContent>(cache);
+  // Start from defaultContent so SSR and first client render match.
+  // Swap to the persisted cache after mount to avoid hydration mismatches.
+  const [content, setContent] = useState<SiteContent>(defaultContent);
   useEffect(() => {
+    setContent(cache);
     const fn = () => setContent(cache);
     listeners.add(fn);
     if (loaded) fn();
