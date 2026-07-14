@@ -262,7 +262,7 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
-        <div className="container relative mx-auto grid gap-10 px-4 py-48 md:grid-cols-2 md:items-center md:py-64">
+        <div className="container relative mx-auto grid gap-10 px-4 py-72 md:grid-cols-2 md:items-center md:py-[22rem]">
           <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
               <img
