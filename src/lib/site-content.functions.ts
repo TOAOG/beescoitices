@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
+type JsonObject = { [k: string]: unknown };
+
 export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
@@ -8,11 +10,11 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     .eq("id", "default")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return (data?.content ?? null) as Record<string, unknown> | null;
+  return { content: (data?.content ?? null) as unknown };
 });
 
 export const saveSiteContentFn = createServerFn({ method: "POST" })
-  .inputValidator((input: { password: string; content: Record<string, unknown> }) => {
+  .inputValidator((input: { password: string; content: JsonObject }) => {
     if (!input || typeof input !== "object") throw new Error("Invalid payload");
     if (typeof input.password !== "string") throw new Error("Missing password");
     if (!input.content || typeof input.content !== "object") throw new Error("Invalid content");
@@ -26,7 +28,7 @@ export const saveSiteContentFn = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("site_content")
       .upsert(
-        { id: "default", content: data.content, updated_at: new Date().toISOString() },
+        { id: "default", content: data.content as never, updated_at: new Date().toISOString() },
         { onConflict: "id" },
       );
     if (error) throw new Error(error.message);
