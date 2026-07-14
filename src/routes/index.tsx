@@ -195,7 +195,7 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-blur"
+        className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-blur"
       >
         <div className="mb-20 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">{c.galleryTitle}</h2>
@@ -289,7 +289,7 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="section-fade-top overflow-hidden border-b border-border py-40 md:py-56 reveal-blur">
+        <section className="section-fade-top overflow-hidden border-b border-border py-64 md:py-[20rem] reveal-blur">
           <div className="mb-16 text-center reveal">
             <h2 className="text-3xl font-extrabold md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
@@ -299,7 +299,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-zoom">
+      <section id="contato" className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-zoom">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
