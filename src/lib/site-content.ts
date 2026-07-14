@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
+import { getSiteContent, saveSiteContentFn } from "./site-content.functions";
 
 export type GalleryItem = {
   id: string;
@@ -72,25 +73,41 @@ if (typeof window !== "undefined") {
   } catch {
     // ignore
   }
+  // Optimistic: use IDB cache first (fast paint), then fetch server state.
   idbGet(STORAGE_KEY)
     .then((v) => {
       if (v && typeof v === "object") {
         cache = { ...defaultContent, ...(v as Partial<SiteContent>) };
+        listeners.forEach((fn) => fn());
       }
-      loaded = true;
-      listeners.forEach((fn) => fn());
     })
-    .catch(() => {
+    .catch(() => {});
+  getSiteContent()
+    .then((res) => {
+      const server = res?.content as Partial<SiteContent> | null;
+      if (server && typeof server === "object" && Object.keys(server).length > 0) {
+        cache = { ...defaultContent, ...server };
+        idbSet(STORAGE_KEY, cache).catch(() => {});
+      }
+    })
+    .catch((e) => {
+      console.warn("getSiteContent failed, using local cache", e);
+    })
+    .finally(() => {
       loaded = true;
       listeners.forEach((fn) => fn());
     });
 }
 
 export async function saveContent(content: SiteContent) {
-  cache = content;
-  listeners.forEach((fn) => fn());
+  const password = sessionStorage.getItem(AUTH_PASS_KEY) ?? "";
   try {
-    await idbSet(STORAGE_KEY, content);
+    await saveSiteContentFn({
+      data: { password, content: content as unknown as { [k: string]: never } },
+    });
+    cache = content;
+    listeners.forEach((fn) => fn());
+    try { await idbSet(STORAGE_KEY, content); } catch { /* ignore */ }
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
     return true;
   } catch (e) {
@@ -130,16 +147,19 @@ export function buildWhatsappUrl(number: string, message: string) {
 export const ADMIN_USER = "Beescoitices";
 export const ADMIN_PASS = "Dreemurr10!";
 const AUTH_KEY = "beescoitices:auth";
+const AUTH_PASS_KEY = "beescoitices:auth:pass";
 
 export function login(user: string, pass: string) {
   if (user === ADMIN_USER && pass === ADMIN_PASS) {
     sessionStorage.setItem(AUTH_KEY, "1");
+    sessionStorage.setItem(AUTH_PASS_KEY, pass);
     return true;
   }
   return false;
 }
 export function logout() {
   sessionStorage.removeItem(AUTH_KEY);
+  sessionStorage.removeItem(AUTH_PASS_KEY);
 }
 export function isLoggedIn() {
   if (typeof window === "undefined") return false;
