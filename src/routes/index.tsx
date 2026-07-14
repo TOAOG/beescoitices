@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
+import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 
 function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -159,7 +160,18 @@ function Index() {
               </div>
             )}
             <h1 className="max-w-5xl text-6xl font-extrabold leading-none tracking-tight md:text-8xl lg:text-9xl">
-              <span className="text-primary" style={{ textShadow: "0 4px 0 var(--hive)" }}>Bee</span>
+              <span
+                className="relative inline-block text-primary"
+                style={{ textShadow: "0 4px 0 var(--hive)" }}
+              >
+                <img
+                  src={beeSilhouetteAsset.url}
+                  alt=""
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+                />
+                <span className="relative">Bee</span>
+              </span>
               <span className="text-secondary">scoitices</span>
             </h1>
             <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
