@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
+import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 
 function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -159,7 +160,18 @@ function Index() {
               </div>
             )}
             <h1 className="max-w-5xl text-6xl font-extrabold leading-none tracking-tight md:text-8xl lg:text-9xl">
-              <span className="text-primary" style={{ textShadow: "0 4px 0 var(--hive)" }}>Bee</span>
+              <span
+                className="relative inline-block text-primary"
+                style={{ textShadow: "0 4px 0 var(--hive)" }}
+              >
+                <img
+                  src={beeSilhouetteAsset.url}
+                  alt=""
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+                />
+                <span className="relative">Bee</span>
+              </span>
               <span className="text-secondary">scoitices</span>
             </h1>
             <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
@@ -183,7 +195,7 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-blur"
+        className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-blur"
       >
         <div className="mb-20 text-center reveal">
           <h2 className="text-3xl font-extrabold md:text-4xl">{c.galleryTitle}</h2>
@@ -250,7 +262,7 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
-        <div className="container relative mx-auto grid gap-10 px-4 py-48 md:grid-cols-2 md:items-center md:py-64">
+        <div className="container relative mx-auto grid gap-10 px-4 py-72 md:grid-cols-2 md:items-center md:py-[22rem]">
           <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
               <img
@@ -277,7 +289,7 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="section-fade-top overflow-hidden border-b border-border py-40 md:py-56 reveal-blur">
+        <section className="section-fade-top overflow-hidden border-b border-border py-64 md:py-[20rem] reveal-blur">
           <div className="mb-16 text-center reveal">
             <h2 className="text-3xl font-extrabold md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
@@ -287,7 +299,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto px-4 py-48 md:py-64 reveal-zoom">
+      <section id="contato" className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-zoom">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >

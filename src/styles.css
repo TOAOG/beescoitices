@@ -221,11 +221,11 @@ html {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-/* Honeycomb grid — real colmeia tessellation.
+/* Honeycomb grid — real colmeia tessellation with visible gaps.
    Pointy-top hexes (aspect 1 : 1.1547). Middle column offset by 50% of its
    height so tiles interlock. Every row after the first pulls up by 25% so
-   the flat sides touch cleanly. Bottom padding compensates for the offset
-   middle column so the last row is fully visible. */
+   the flat sides align. Each tile is scaled slightly under 1 so a small,
+   even gap appears between neighbours (no ponta-com-ponta touching). */
 .honeycomb {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -234,9 +234,10 @@ html {
 }
 .honeycomb > * {
   aspect-ratio: 1 / 1.1547;
-  margin: 0 -1px; /* eliminate hairline seam between neighbours */
+  transform: scale(0.92);
+  transform-origin: center;
 }
 /* Middle column drops half a tile to interlock with neighbours */
-.honeycomb > *:nth-child(3n+2) { transform: translateY(50%); }
-/* Subsequent rows pull up 25% so tips of neighbouring hexes touch */
+.honeycomb > *:nth-child(3n+2) { transform: translateY(50%) scale(0.92); }
+/* Subsequent rows pull up 25% so flats of neighbouring hexes align */
 .honeycomb > *:nth-child(n+4) { margin-top: -25%; }
