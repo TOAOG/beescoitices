@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
-type JsonObject = { [k: string]: unknown };
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+type JsonObject = { [k: string]: Json };
 
 export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -10,7 +11,7 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     .eq("id", "default")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return { content: (data?.content ?? null) as unknown };
+  return { content: (data?.content ?? null) as Json };
 });
 
 export const saveSiteContentFn = createServerFn({ method: "POST" })
