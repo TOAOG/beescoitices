@@ -231,28 +231,11 @@ function Index() {
                 )}
               </div>
             </div>
-            <div className="honeycomb cols-3 md:cols-3 pb-24">
-              {c.gallery.map((g, i) => (
-                <button
-                  key={g.id}
-                  onClick={() => handleThumbClick(i)}
-                  aria-label={g.caption}
-                  className={`hex-clip group relative overflow-hidden transition ${
-                    i === active
-                      ? "ring-4 ring-accent"
-                      : "hover:opacity-90"
-                  }`}
-                  style={{ background: "var(--hive)" }}
-                >
-                  <img
-                    src={g.src}
-                    alt={g.caption}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition group-hover:scale-105"
-                  />
-                </button>
-              ))}
-            </div>
+            <HiveGallery
+              items={c.gallery}
+              active={active}
+              onSelect={handleThumbClick}
+            />
           </div>
         )}
       </section>
