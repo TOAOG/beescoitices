@@ -6,6 +6,65 @@ import Lenis from "lenis";
 import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 import { CinematicIntro } from "@/components/CinematicIntro";
 
+function useHiveCols() {
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      setCols(w >= 1024 ? 4 : w >= 640 ? 3 : 2);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return cols;
+}
+
+type HiveItem = { id: string; src: string; caption: string };
+function HiveGallery({
+  items,
+  active,
+  onSelect,
+}: {
+  items: HiveItem[];
+  active: number;
+  onSelect: (i: number) => void;
+}) {
+  const cols = useHiveCols();
+  const rows: { item: HiveItem; index: number }[][] = [];
+  for (let i = 0; i < items.length; i += cols) {
+    rows.push(
+      items.slice(i, i + cols).map((item, k) => ({ item, index: i + k })),
+    );
+  }
+  return (
+    <div className="hive pb-16">
+      {rows.map((row, rIdx) => (
+        <div key={rIdx} className="hive-row">
+          {row.map(({ item, index }) => (
+            <button
+              key={item.id}
+              onClick={() => onSelect(index)}
+              aria-label={item.caption}
+              className={`hive-cell hex-clip group relative overflow-hidden transition ${
+                index === active ? "ring-4 ring-accent" : "hover:opacity-90"
+              }`}
+              style={{ background: "var(--hive)" }}
+            >
+              <img
+                src={item.src}
+                alt={item.caption}
+                loading="lazy"
+                className="h-full w-full object-cover transition group-hover:scale-105"
+              />
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} fill="currentColor" aria-hidden="true">
@@ -231,28 +290,11 @@ function Index() {
                 )}
               </div>
             </div>
-            <div className="honeycomb cols-3 md:cols-3 pb-24">
-              {c.gallery.map((g, i) => (
-                <button
-                  key={g.id}
-                  onClick={() => handleThumbClick(i)}
-                  aria-label={g.caption}
-                  className={`hex-clip group relative overflow-hidden transition ${
-                    i === active
-                      ? "ring-4 ring-accent"
-                      : "hover:opacity-90"
-                  }`}
-                  style={{ background: "var(--hive)" }}
-                >
-                  <img
-                    src={g.src}
-                    alt={g.caption}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition group-hover:scale-105"
-                  />
-                </button>
-              ))}
-            </div>
+            <HiveGallery
+              items={c.gallery}
+              active={active}
+              onSelect={handleThumbClick}
+            />
           </div>
         )}
       </section>

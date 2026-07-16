@@ -243,6 +243,43 @@ html {
 .honeycomb > *:nth-child(n+4) { margin-top: -25%; }
 
 /* =========================================================================
+ * Hive gallery — true honeycomb: rows of hexagons where every other row is
+ * offset horizontally by half a hex, and rows overlap vertically so the
+ * flats interlock (like real favos de mel).
+ * Row structure is built in JSX; CSS handles offsets, sizes and overlap.
+ * --cols is set per breakpoint below. --gap keeps a small honey-line gap.
+ * ========================================================================= */
+.hive {
+  --cols: 2;
+  --gap: 6px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+@media (min-width: 640px)  { .hive { --cols: 3; } }
+@media (min-width: 1024px) { .hive { --cols: 4; } }
+
+.hive-row {
+  display: flex;
+  gap: var(--gap);
+  justify-content: center;
+}
+.hive-row + .hive-row {
+  /* Overlap vertically ~25% of hex height so flats align. */
+  margin-top: calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) * -0.2887);
+}
+.hive-row:nth-child(even) {
+  /* Shift by half a hex + half gap so the tips of one row sit in the
+     valleys of the previous row. */
+  transform: translateX(calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) / 2 + var(--gap) / 2));
+}
+.hive-cell {
+  width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  aspect-ratio: 1 / 1.1547;
+  flex: 0 0 auto;
+}
+
+/* =========================================================================
  * Cinematic Intro
  * ========================================================================= */
 .intro-root {
