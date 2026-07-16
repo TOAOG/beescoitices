@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
 import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
+import { CinematicIntro } from "@/components/CinematicIntro";
 
 function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -99,6 +100,7 @@ function Index() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
+      <CinematicIntro />
       {/* Global honeycomb texture */}
       <div
         aria-hidden
