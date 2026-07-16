@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
 import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
+import { CinematicIntro } from "@/components/CinematicIntro";
 
 function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -99,6 +100,7 @@ function Index() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
+      <CinematicIntro />
       {/* Global honeycomb texture */}
       <div
         aria-hidden
@@ -168,7 +170,7 @@ function Index() {
                   src={beeSilhouetteAsset.url}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[450%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
                 />
                 <span className="relative">Bee</span>
               </span>
