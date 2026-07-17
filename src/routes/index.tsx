@@ -169,12 +169,12 @@ function Index() {
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <a href="#top" className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-2xl">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+          <a href="#top" className="flex min-w-0 items-center gap-2">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
               🐝
             </span>
-            <span className="text-xl font-extrabold tracking-tight">
+            <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
               {c.brand}
             </span>
           </a>
@@ -183,7 +183,7 @@ function Index() {
             <a href="#sobre" className="hover:text-accent">Quem somos</a>
             <a href="#contato" className="hover:text-accent">Contato</a>
           </nav>
-          <Button asChild variant="default" size="sm" className="gap-2">
+          <Button asChild variant="default" size="sm" className="shrink-0 gap-2">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon className="h-4 w-4" />
               WhatsApp
