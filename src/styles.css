@@ -406,7 +406,8 @@ html {
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 0.9;
-  font-size: clamp(3.5rem, 14vw, 11rem);
+  font-size: clamp(2.5rem, 12vw, 11rem);
+  max-width: 92vw;
   color: #1a1613;
   text-shadow: 0 6px 0 rgba(0,0,0,0.08);
   filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));

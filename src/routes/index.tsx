@@ -169,12 +169,12 @@ function Index() {
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <a href="#top" className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-2xl">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+          <a href="#top" className="flex min-w-0 items-center gap-2">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
               🐝
             </span>
-            <span className="text-xl font-extrabold tracking-tight">
+            <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
               {c.brand}
             </span>
           </a>
@@ -183,7 +183,7 @@ function Index() {
             <a href="#sobre" className="hover:text-accent">Quem somos</a>
             <a href="#contato" className="hover:text-accent">Contato</a>
           </nav>
-          <Button asChild variant="default" size="sm" className="gap-2">
+          <Button asChild variant="default" size="sm" className="shrink-0 gap-2">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon className="h-4 w-4" />
               WhatsApp
@@ -203,14 +203,14 @@ function Index() {
         style={{ background: "var(--gradient-honey)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
-        <div className="container relative mx-auto flex min-h-[92vh] flex-col items-center justify-center px-4 py-32 text-center md:py-56">
+        <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2 text-xs font-semibold uppercase tracking-wider text-secondary-foreground">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground sm:text-xs">
               🍪 Um mundo de delícias te espera!
             </span>
             {c.heroImage && (
               <div
-                className="mb-10 h-56 w-56 overflow-hidden rounded-full border-4 border-secondary md:h-72 md:w-72"
+                className="mb-8 h-40 w-40 overflow-hidden rounded-full border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
                 style={{ boxShadow: "var(--shadow-honey)" }}
               >
                 <img
@@ -220,7 +220,7 @@ function Index() {
                 />
               </div>
             )}
-            <h1 className="max-w-5xl text-6xl font-extrabold leading-none tracking-tight md:text-8xl lg:text-9xl">
+            <h1 className="max-w-5xl break-words text-4xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
               <span
                 className="relative inline-block text-primary"
                 style={{ textShadow: "0 4px 0 var(--hive)" }}
@@ -235,10 +235,10 @@ function Index() {
               </span>
               <span className="text-secondary">scoitices</span>
             </h1>
-            <p className="mt-8 max-w-2xl text-lg text-secondary/80 md:text-xl">
+            <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {c.heroSubtitle}
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
                   <WhatsappIcon />
@@ -256,15 +256,15 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-blur"
+        className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
       >
-        <div className="mb-20 text-center reveal">
-          <h2 className="text-3xl font-extrabold md:text-4xl">{c.galleryTitle}</h2>
+        <div className="mb-12 text-center reveal sm:mb-20">
+          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.galleryTitle}</h2>
           <p className="mt-2 text-muted-foreground">{c.gallerySubtitle}</p>
         </div>
 
         {c.gallery.length > 0 && (
-          <div className="grid gap-10 md:grid-cols-[2fr,3fr] reveal">
+          <div className="grid gap-8 md:grid-cols-[2fr,3fr] reveal">
             <div
               ref={mainViewRef}
               className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary self-start"
@@ -306,25 +306,25 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
-        <div className="container relative mx-auto grid gap-10 px-4 py-72 md:grid-cols-2 md:items-center md:py-[22rem]">
+        <div className="container relative mx-auto grid gap-10 px-4 py-24 sm:py-40 md:grid-cols-2 md:items-center md:py-[22rem]">
           <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
               <img
                 src={c.aboutImage}
                 alt={c.aboutTitle}
-                className="max-h-80 w-auto object-contain"
+                className="max-h-64 w-auto object-contain sm:max-h-80"
               />
             ) : (
-              <div className="grid h-64 w-64 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-primary/60">
+              <div className="grid h-48 w-48 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-primary/60 sm:h-64 sm:w-64">
                 Adicione um PNG no admin
               </div>
             )}
           </div>
           <div className="reveal-right text-secondary-foreground">
-            <h2 className="text-3xl font-extrabold text-primary md:text-4xl">
+            <h2 className="text-2xl font-extrabold text-primary sm:text-3xl md:text-4xl">
               {c.aboutTitle}
             </h2>
-            <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-primary/90">
+            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
               {c.aboutText}
             </p>
           </div>
@@ -333,9 +333,9 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="section-fade-top overflow-hidden border-b border-border py-64 md:py-[20rem] reveal-blur">
-          <div className="mb-16 text-center reveal">
-            <h2 className="text-3xl font-extrabold md:text-4xl">{c.carouselTitle}</h2>
+        <section className="section-fade-top overflow-hidden border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur">
+          <div className="mb-12 text-center reveal sm:mb-16">
+            <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
           </div>
           <DraggableCarousel images={c.carousel} />
@@ -343,11 +343,11 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto px-4 py-72 md:py-[22rem] reveal-zoom">
-        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-8 text-center md:p-12 reveal"
+      <section id="contato" className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
+        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
-          <h2 className="text-3xl font-extrabold md:text-4xl">{c.contactTitle}</h2>
+          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.contactTitle}</h2>
           <p className="mt-3 text-muted-foreground">{c.contactText}</p>
           <Button
             asChild
