@@ -32,35 +32,48 @@ function HiveGallery({
 }) {
   const cols = useHiveCols();
   const rows: { item: HiveItem; index: number }[][] = [];
-  for (let i = 0; i < items.length; i += cols) {
-    rows.push(
-      items.slice(i, i + cols).map((item, k) => ({ item, index: i + k })),
-    );
+  // Alternate row capacity so the honeycomb interlocks: full row, then
+  // a shifted row with one less cell that sits in the valleys.
+  let i = 0;
+  let r = 0;
+  while (i < items.length) {
+    const cap = r % 2 === 0 ? cols : Math.max(1, cols - 1);
+    rows.push(items.slice(i, i + cap).map((item, k) => ({ item, index: i + k })));
+    i += cap;
+    r++;
   }
   return (
     <div className="hive pb-16">
-      {rows.map((row, rIdx) => (
-        <div key={rIdx} className="hive-row">
-          {row.map(({ item, index }) => (
-            <button
-              key={item.id}
-              onClick={() => onSelect(index)}
-              aria-label={item.caption}
-              className={`hive-cell hex-clip group relative overflow-hidden transition ${
-                index === active ? "ring-4 ring-accent" : "hover:opacity-90"
-              }`}
-              style={{ background: "var(--hive)" }}
-            >
-              <img
-                src={item.src}
-                alt={item.caption}
-                loading="lazy"
-                className="h-full w-full object-cover transition group-hover:scale-105"
-              />
-            </button>
-          ))}
-        </div>
-      ))}
+      {rows.map((row, rIdx) => {
+        const isShifted = rIdx % 2 === 1;
+        const rowCap = isShifted ? Math.max(1, cols - 1) : cols;
+        const padCount = Math.max(0, rowCap - row.length);
+        return (
+          <div key={rIdx} className="hive-row">
+            {row.map(({ item, index }) => (
+              <button
+                key={item.id}
+                onClick={() => onSelect(index)}
+                aria-label={item.caption}
+                className={`hive-cell hex-clip group relative overflow-hidden transition ${
+                  index === active ? "ring-4 ring-accent" : "hover:opacity-90"
+                }`}
+                style={{ background: "var(--hive)" }}
+              >
+                <img
+                  src={item.src}
+                  alt={item.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition group-hover:scale-105"
+                />
+              </button>
+            ))}
+            {Array.from({ length: padCount }).map((_, i) => (
+              <span key={`p-${i}`} className="hive-cell placeholder" aria-hidden />
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -220,20 +233,20 @@ function Index() {
                 />
               </div>
             )}
-            <h1 className="max-w-5xl break-words text-4xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
+            <h1 className="relative mx-auto max-w-[95vw] whitespace-nowrap text-4xl font-extrabold leading-[1] tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
               <span
-                className="relative inline-block text-primary"
-                style={{ textShadow: "0 4px 0 var(--hive)" }}
+                className="relative inline-block align-baseline text-primary"
+                style={{ textShadow: "0 4px 0 var(--hive)", verticalAlign: "baseline" }}
               >
                 <img
                   src={beeSilhouetteAsset.url}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[450%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[380%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
                 />
                 <span className="relative">Bee</span>
               </span>
-              <span className="text-secondary">scoitices</span>
+              <span className="align-baseline text-secondary" style={{ verticalAlign: "baseline" }}>scoitices</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {c.heroSubtitle}
@@ -399,7 +412,17 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
   const [pos, setPos] = useState({ x: -80, y: 100 });
   const [rot, setRot] = useState(0);
   const [bursts, setBursts] = useState<Burst[]>([]);
+  const [inHero, setInHero] = useState(true);
   const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setInHero(window.scrollY < window.innerHeight * 0.85);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -488,7 +511,7 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
     }, 1500);
   };
 
-  if (!image) return null;
+  if (!image || !inHero) return null;
 
   return (
     <>
