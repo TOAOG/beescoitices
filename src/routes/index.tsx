@@ -39,28 +39,39 @@ function HiveGallery({
   }
   return (
     <div className="hive pb-16">
-      {rows.map((row, rIdx) => (
-        <div key={rIdx} className="hive-row">
-          {row.map(({ item, index }) => (
-            <button
-              key={item.id}
-              onClick={() => onSelect(index)}
-              aria-label={item.caption}
-              className={`hive-cell hex-clip group relative overflow-hidden transition ${
-                index === active ? "ring-4 ring-accent" : "hover:opacity-90"
-              }`}
-              style={{ background: "var(--hive)" }}
-            >
-              <img
-                src={item.src}
-                alt={item.caption}
-                loading="lazy"
-                className="h-full w-full object-cover transition group-hover:scale-105"
-              />
-            </button>
-          ))}
-        </div>
-      ))}
+      {rows.map((row, rIdx) => {
+        // Even rows are shifted by half a hex, so they hold at most cols - 1
+        // real cells. Pad every row so the flex track keeps a consistent
+        // column grid and last-row cells land in their valleys.
+        const isEven = rIdx % 2 === 1;
+        const rowCap = isEven ? cols - 1 : cols;
+        const padCount = Math.max(0, rowCap - row.length);
+        return (
+          <div key={rIdx} className="hive-row">
+            {row.slice(0, rowCap).map(({ item, index }) => (
+              <button
+                key={item.id}
+                onClick={() => onSelect(index)}
+                aria-label={item.caption}
+                className={`hive-cell hex-clip group relative overflow-hidden transition ${
+                  index === active ? "ring-4 ring-accent" : "hover:opacity-90"
+                }`}
+                style={{ background: "var(--hive)" }}
+              >
+                <img
+                  src={item.src}
+                  alt={item.caption}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition group-hover:scale-105"
+                />
+              </button>
+            ))}
+            {Array.from({ length: padCount }).map((_, i) => (
+              <span key={`p-${i}`} className="hive-cell placeholder" aria-hidden />
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
