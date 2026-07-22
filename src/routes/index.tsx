@@ -412,7 +412,17 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
   const [pos, setPos] = useState({ x: -80, y: 100 });
   const [rot, setRot] = useState(0);
   const [bursts, setBursts] = useState<Burst[]>([]);
+  const [inHero, setInHero] = useState(true);
   const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setInHero(window.scrollY < window.innerHeight * 0.85);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -501,7 +511,7 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
     }, 1500);
   };
 
-  if (!image) return null;
+  if (!image || !inHero) return null;
 
   return (
     <>
