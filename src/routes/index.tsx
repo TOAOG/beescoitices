@@ -233,20 +233,20 @@ function Index() {
                 />
               </div>
             )}
-            <h1 className="max-w-5xl break-words text-4xl font-extrabold leading-none tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
+            <h1 className="relative mx-auto max-w-[95vw] whitespace-nowrap text-4xl font-extrabold leading-[1] tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
               <span
-                className="relative inline-block text-primary"
-                style={{ textShadow: "0 4px 0 var(--hive)" }}
+                className="relative inline-block align-baseline text-primary"
+                style={{ textShadow: "0 4px 0 var(--hive)", verticalAlign: "baseline" }}
               >
                 <img
                   src={beeSilhouetteAsset.url}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[450%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[380%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
                 />
                 <span className="relative">Bee</span>
               </span>
-              <span className="text-secondary">scoitices</span>
+              <span className="align-baseline text-secondary" style={{ verticalAlign: "baseline" }}>scoitices</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {c.heroSubtitle}
