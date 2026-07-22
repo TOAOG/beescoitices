@@ -147,6 +147,11 @@
   }
 }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 @keyframes bee-burst-anim {
   0% { opacity: 1; transform: translate(0,0) scale(0.6); }
   100% { opacity: 0; transform: translate(var(--bx, 0), -60px) scale(1.4); }
@@ -262,21 +267,25 @@ html {
 .hive-row {
   display: flex;
   gap: var(--gap);
-  justify-content: center;
+  justify-content: flex-start;
 }
 .hive-row + .hive-row {
   /* Overlap vertically ~25% of hex height so flats align. */
   margin-top: calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) * -0.2887);
 }
 .hive-row:nth-child(even) {
-  /* Shift by half a hex + half gap so the tips of one row sit in the
-     valleys of the previous row. */
-  transform: translateX(calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) / 2 + var(--gap) / 2));
+  /* Shift half a hex + half gap via padding so the row width stays inside
+     the container and every cell aligns with the column grid above. */
+  padding-left: calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) / 2 + var(--gap) / 2);
 }
 .hive-cell {
   width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   aspect-ratio: 1 / 1.1547;
   flex: 0 0 auto;
+}
+.hive-cell.placeholder {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* =========================================================================
@@ -406,7 +415,7 @@ html {
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 0.9;
-  font-size: clamp(2.5rem, 12vw, 11rem);
+  font-size: clamp(2rem, 11vw, 10rem);
   max-width: 92vw;
   color: #1a1613;
   text-shadow: 0 6px 0 rgba(0,0,0,0.08);
@@ -415,8 +424,8 @@ html {
 .intro-word {
   position: relative;
   display: inline-block;
-  overflow: hidden;
   white-space: nowrap;
+  vertical-align: baseline;
   animation: introPop 650ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes introPop {
@@ -430,6 +439,7 @@ html {
   max-width: 0;
   overflow: hidden;
   vertical-align: baseline;
+  line-height: inherit;
   transition: max-width 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .intro-word.expand .hidden-tail { max-width: 12ch; }
@@ -440,25 +450,25 @@ html {
   top: 50%; left: 50%;
   width: 68px; height: 68px;
   z-index: 3;
-  transform: translate(-140vw, -50%) rotate(-8deg);
+  transform: translate(-140vw, -50%);
   will-change: transform;
   pointer-events: none;
 }
 .intro-bee.fly-in {
-  animation: introBeeFly 1600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: introBeeFly 2200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes introBeeFly {
-  0%   { transform: translate(-120vw, calc(-50% + 20px)) rotate(-8deg); }
-  40%  { transform: translate(-40vw,  calc(-50% - 40px)) rotate(6deg); }
-  70%  { transform: translate(-16vw,  calc(-50% + 10px)) rotate(-4deg); }
-  100% { transform: translate(calc(-1 * (min(11rem, 14vw) * 2.6)), calc(-50% - 60px)) rotate(0deg); }
+  0%   { transform: translate(-120vw, calc(-50% + 20px)); }
+  35%  { transform: translate(-55vw,  calc(-50% - 30px)); }
+  65%  { transform: translate(-25vw,  calc(-50% - 10px)); }
+  100% { transform: translate(calc(-1 * min(9rem, 22vw)), calc(-50% - 48px)); }
 }
 .intro-bee.landed {
-  animation: introBeeIdle 1.6s ease-in-out infinite;
+  animation: introBeeIdle 2.2s ease-in-out infinite;
 }
 @keyframes introBeeIdle {
-  0%, 100% { transform: translate(calc(-1 * (min(11rem, 14vw) * 2.6)), calc(-50% - 60px)) rotate(0deg); }
-  50%      { transform: translate(calc(-1 * (min(11rem, 14vw) * 2.6) - 4px), calc(-50% - 68px)) rotate(-3deg); }
+  0%, 100% { transform: translate(calc(-1 * min(9rem, 22vw)), calc(-50% - 48px)); }
+  50%      { transform: translate(calc(-1 * min(9rem, 22vw)), calc(-50% - 56px)); }
 }
 
 /* Pollen exit particles */
