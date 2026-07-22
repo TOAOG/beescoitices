@@ -32,23 +32,25 @@ function HiveGallery({
 }) {
   const cols = useHiveCols();
   const rows: { item: HiveItem; index: number }[][] = [];
-  for (let i = 0; i < items.length; i += cols) {
-    rows.push(
-      items.slice(i, i + cols).map((item, k) => ({ item, index: i + k })),
-    );
+  // Alternate row capacity so the honeycomb interlocks: full row, then
+  // a shifted row with one less cell that sits in the valleys.
+  let i = 0;
+  let r = 0;
+  while (i < items.length) {
+    const cap = r % 2 === 0 ? cols : Math.max(1, cols - 1);
+    rows.push(items.slice(i, i + cap).map((item, k) => ({ item, index: i + k })));
+    i += cap;
+    r++;
   }
   return (
     <div className="hive pb-16">
       {rows.map((row, rIdx) => {
-        // Even rows are shifted by half a hex, so they hold at most cols - 1
-        // real cells. Pad every row so the flex track keeps a consistent
-        // column grid and last-row cells land in their valleys.
-        const isEven = rIdx % 2 === 1;
-        const rowCap = isEven ? cols - 1 : cols;
+        const isShifted = rIdx % 2 === 1;
+        const rowCap = isShifted ? Math.max(1, cols - 1) : cols;
         const padCount = Math.max(0, rowCap - row.length);
         return (
           <div key={rIdx} className="hive-row">
-            {row.slice(0, rowCap).map(({ item, index }) => (
+            {row.map(({ item, index }) => (
               <button
                 key={item.id}
                 onClick={() => onSelect(index)}
