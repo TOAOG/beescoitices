@@ -511,7 +511,7 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
     }, 1500);
   };
 
-  if (!image || !inHero) return null;
+  if (!image) return null;
 
   return (
     <>
@@ -525,7 +525,10 @@ function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number 
             left: 0,
             top: 0,
             transform: `translate(${pos.x}px, ${pos.y}px) rotate(${rot}deg)`,
-            transition: "transform 80ms linear",
+            transition: "transform 80ms linear, opacity 700ms ease, scale 700ms ease",
+            opacity: inHero ? 1 : 0,
+            scale: inHero ? "1" : "0.7",
+            pointerEvents: inHero ? "auto" : "none",
           }}
         >
           <img src={image} alt="" className="h-12 w-12 select-none md:h-16 md:w-16" draggable={false} />
