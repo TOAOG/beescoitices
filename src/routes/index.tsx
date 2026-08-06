@@ -45,9 +45,6 @@ function HiveGallery({
   return (
     <div className="hive pb-16">
       {rows.map((row, rIdx) => {
-        const isShifted = rIdx % 2 === 1;
-        const rowCap = isShifted ? Math.max(1, cols - 1) : cols;
-        const padCount = Math.max(0, rowCap - row.length);
         return (
           <div key={rIdx} className="hive-row">
             {row.map(({ item, index }) => (
@@ -67,9 +64,6 @@ function HiveGallery({
                   className="h-full w-full object-cover transition group-hover:scale-105"
                 />
               </button>
-            ))}
-            {Array.from({ length: padCount }).map((_, i) => (
-              <span key={`p-${i}`} className="hive-cell placeholder" aria-hidden />
             ))}
           </div>
         );
