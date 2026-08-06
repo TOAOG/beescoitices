@@ -1,23 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSiteContent } from "@/lib/site-content";
-import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 
 const INTRO_KEY = "beescoitices:intro:seen";
 
-type Phase = "loading" | "bee" | "expand" | "stripes" | "pollen";
-
-// Precompute pollen particles once (stable, no per-frame work).
-const POLLEN = Array.from({ length: 48 }).map((_, i) => {
-  const angle = (i / 48) * Math.PI * 2 + Math.random();
-  const dist = 380 + Math.random() * 460;
-  return {
-    dx: Math.cos(angle) * dist,
-    dy: Math.sin(angle) * dist,
-    left: 40 + Math.random() * 20,
-    top: 40 + Math.random() * 20,
-    delay: Math.random() * 350,
-  };
-});
+type Phase = "loading" | "bee" | "expand" | "stripes";
 
 export function CinematicIntro() {
   const c = useSiteContent();
@@ -29,17 +15,13 @@ export function CinematicIntro() {
   const [fadeOut, setFadeOut] = useState(false);
   const timers = useRef<number[]>([]);
 
-  const beeSrc = c.beeImage || beeSilhouetteAsset.url;
-
   // Assets to preload (stable list captured once per content change).
   const assets = useMemo(() => {
     const list = new Set<string>();
     if (c.heroImage) list.add(c.heroImage);
     if (c.aboutImage) list.add(c.aboutImage);
-    if (c.beeImage) list.add(c.beeImage);
     c.gallery.forEach((g) => g.src && list.add(g.src));
     c.carousel.forEach((s) => s && list.add(s));
-    list.add(beeSilhouetteAsset.url);
     return Array.from(list);
   }, [c]);
 
@@ -126,13 +108,12 @@ export function CinematicIntro() {
         setPhase("bee");
         push(() => setPhase("expand"), 1350);
         push(() => setPhase("stripes"), 2450);
-        push(() => setPhase("pollen"), 3650);
-        push(() => setFadeOut(true), 4150);
+        push(() => setFadeOut(true), 3700);
         push(() => {
           try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* ignore */ }
           document.body.style.overflow = prevOverflow;
           setVisible(false);
-        }, 5000);
+        }, 4700);
       }, 700);
     });
 
@@ -160,40 +141,17 @@ export function CinematicIntro() {
 
       {phase !== "loading" && (
         <div className="intro-stage">
-          <div className={`intro-stripes ${phase === "stripes" || phase === "pollen" ? "on" : ""}`}>
+          <div className={`intro-stripes ${phase === "stripes" ? "on" : ""}`}>
             <span /><span /><span /><span /><span />
           </div>
 
           <div className="intro-word-wrap">
-            <span className={`intro-word ${phase === "expand" || phase === "stripes" || phase === "pollen" ? "expand" : ""}`}>
+            <span className={`intro-word ${phase === "expand" || phase === "stripes" ? "expand" : ""}`}>
               BEE
               <span className="hidden-tail">SCOITICES</span>
               !
             </span>
           </div>
-
-          <img
-            src={beeSrc}
-            alt=""
-            className={`intro-bee ${phase === "bee" || phase === "expand" || phase === "stripes" ? "fly-in" : ""} ${phase === "expand" || phase === "stripes" ? "landed" : ""}`}
-          />
-
-          {phase === "pollen" && (
-            <div className="intro-pollen">
-              {POLLEN.map((p, i) => (
-                <i
-                  key={i}
-                  style={{
-                    left: `${p.left}%`,
-                    top: `${p.top}%`,
-                    animationDelay: `${p.delay}ms`,
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    ...({ "--dx": `${p.dx}px`, "--dy": `${p.dy}px` } as any),
-                  }}
-                />
-              ))}
-            </div>
-          )}
         </div>
       )}
     </div>
