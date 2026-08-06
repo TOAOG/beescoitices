@@ -257,6 +257,7 @@ html {
 .hive {
   --cols: 2;
   --gap: 6px;
+  --hex: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -267,25 +268,16 @@ html {
 .hive-row {
   display: flex;
   gap: var(--gap);
-  justify-content: flex-start;
+  justify-content: center;
 }
 .hive-row + .hive-row {
-  /* Overlap vertically ~25% of hex height so flats align. */
-  margin-top: calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) * -0.2887);
-}
-.hive-row:nth-child(even) {
-  /* Shift half a hex + half gap via padding so the row width stays inside
-     the container and every cell aligns with the column grid above. */
-  padding-left: calc(((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)) / 2 + var(--gap) / 2);
+  /* Overlap vertically 25% of hex height so flats interlock. */
+  margin-top: calc(var(--hex) * -0.2887);
 }
 .hive-cell {
-  width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  width: var(--hex);
   aspect-ratio: 1 / 1.1547;
   flex: 0 0 auto;
-}
-.hive-cell.placeholder {
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /* =========================================================================
