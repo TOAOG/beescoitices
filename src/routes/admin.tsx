@@ -11,7 +11,7 @@ import {
   login,
   logout,
   saveContent,
-  useSiteContent,
+  useSiteContentState,
   type GalleryItem,
   type SiteContent,
 } from "@/lib/site-content";
@@ -82,32 +82,36 @@ function fileToDataUrl(file: File) {
 }
 
 function AdminEditor({ onLogout }: { onLogout: () => void }) {
-  const current = useSiteContent();
+  const { content: current, loaded } = useSiteContentState();
   const [draft, setDraft] = useState<SiteContent>(current);
-  const initialized = useRef(false);
-  // Sync draft from persisted content only once on first hydration,
-  // otherwise user edits get wiped every time saveContent dispatches an event.
+  const dirty = useRef(false);
+  // Keep mirroring the persisted content until the user starts editing, so the
+  // editor always shows what is really saved (server state arrives async).
   useEffect(() => {
-    if (!initialized.current) {
-      setDraft(current);
-      initialized.current = true;
-    }
-  }, [current]);
+    if (!dirty.current) setDraft(current);
+  }, [current, loaded]);
   const heroFileRef = useRef<HTMLInputElement>(null);
 
-  const update = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) =>
+  const update = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) => {
+    dirty.current = true;
     setDraft((d) => ({ ...d, [k]: v }));
+  };
 
-  const updateGallery = (id: string, patch: Partial<GalleryItem>) =>
+  const updateGallery = (id: string, patch: Partial<GalleryItem>) => {
+    dirty.current = true;
     setDraft((d) => ({
       ...d,
       gallery: d.gallery.map((g) => (g.id === id ? { ...g, ...patch } : g)),
     }));
+  };
 
-  const removeGallery = (id: string) =>
+  const removeGallery = (id: string) => {
+    dirty.current = true;
     setDraft((d) => ({ ...d, gallery: d.gallery.filter((g) => g.id !== id) }));
+  };
 
-  const addGallery = () =>
+  const addGallery = () => {
+    dirty.current = true;
     setDraft((d) => ({
       ...d,
       gallery: [
@@ -115,16 +119,25 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
         { id: crypto.randomUUID(), src: "", caption: "Nova imagem", description: "" },
       ],
     }));
+  };
 
   const addCarousel = async (file: File) => {
     const src = await fileToDataUrl(file);
+    dirty.current = true;
     setDraft((d) => ({ ...d, carousel: [...d.carousel, src] }));
   };
-  const removeCarousel = (idx: number) =>
+  const removeCarousel = (idx: number) => {
+    dirty.current = true;
     setDraft((d) => ({ ...d, carousel: d.carousel.filter((_, i) => i !== idx) }));
+  };
 
   return (
     <div className="min-h-screen bg-muted/30">
+      {!loaded && (
+        <div className="bg-primary/20 py-2 text-center text-sm">
+          Carregando conteúdo salvo…
+        </div>
+      )}
       <header className="sticky top-0 z-10 border-b border-border bg-secondary text-secondary-foreground">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <h1 className="flex items-center gap-2 text-xl font-bold">🐝 Painel Beescoitices</h1>
