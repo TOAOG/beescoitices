@@ -548,6 +548,7 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const draggingRef = useRef(false);
   const dragStartX = useRef(0);
   const dragStartOffset = useRef(0);
+  const movedRef = useRef(0);
   const widthRef = useRef(0);
   const [zoomed, setZoomed] = useState<string | null>(null);
   const zoomTimer = useRef<number | null>(null);
