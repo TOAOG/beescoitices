@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
@@ -172,25 +173,28 @@ function Index() {
         aria-hidden
         className="hex-texture pointer-events-none fixed inset-0 z-0 opacity-[0.12]"
       />
-      <div className="relative z-10">
+      <div className="relative z-10 pt-16">
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
           <a href="#top" className="flex min-w-0 items-center gap-2">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
               🐝
             </span>
-            <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
+            <span className="hidden truncate text-lg font-extrabold tracking-tight sm:inline sm:text-xl">
               {c.brand}
             </span>
           </a>
-          <nav className="hidden gap-6 text-sm font-medium md:flex">
-            <a href="#galeria" className="hover:text-accent">Galeria</a>
-            <a href="#sobre" className="hover:text-accent">Quem somos</a>
-            <a href="#contato" className="hover:text-accent">Contato</a>
+          <nav className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto text-xs font-medium sm:gap-6 sm:text-sm">
+            <a href="#galeria" className="shrink-0 hover:text-accent">Cardápio</a>
+            <a href="#sobre" className="shrink-0 hover:text-accent">Quem somos</a>
+            {c.carousel.length > 0 && (
+              <a href="#delicias" className="shrink-0 hover:text-accent">Mais delícias</a>
+            )}
+            <a href="#contato" className="shrink-0 hover:text-accent">Contato</a>
           </nav>
-          <Button asChild variant="default" size="sm" className="shrink-0 gap-2">
+          <Button asChild variant="default" size="sm" className="hidden shrink-0 gap-2 sm:inline-flex">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon className="h-4 w-4" />
               WhatsApp
@@ -206,7 +210,7 @@ function Index() {
       {/* Hero */}
       <section
         id="top"
-        className="relative overflow-hidden border-b border-border"
+        className="relative scroll-mt-16 overflow-hidden border-b border-border"
         style={{ background: "var(--gradient-honey)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
@@ -263,7 +267,7 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
+        className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
       >
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.galleryTitle}</h2>
@@ -309,7 +313,7 @@ function Index() {
       {/* About */}
       <section
         id="sobre"
-        className="relative overflow-hidden border-y border-border reveal-zoom"
+        className="relative scroll-mt-20 overflow-hidden border-y border-border reveal-zoom"
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
@@ -340,7 +344,10 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="section-fade-top overflow-hidden border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur">
+        <section
+          id="delicias"
+          className="section-fade-top scroll-mt-20 border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur"
+        >
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
@@ -350,7 +357,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
+      <section id="contato" className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
@@ -551,7 +558,9 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const movedRef = useRef(0);
   const widthRef = useRef(0);
   const [zoomed, setZoomed] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
   const zoomTimer = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
 
   // Loop the images so drag/scroll is seamless
   const loop = [...images, ...images, ...images];
@@ -617,14 +626,31 @@ function DraggableCarousel({ images }: { images: string[] }) {
   };
 
   const openZoom = (src: string) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setClosing(false);
     setZoomed(src);
     pausedRef.current = true;
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-    zoomTimer.current = window.setTimeout(() => {
-      setZoomed(null);
-      pausedRef.current = false;
-    }, 3000);
+    zoomTimer.current = window.setTimeout(closeZoom, 3000);
   };
+
+  function closeZoom() {
+    if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+    setClosing(true);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setZoomed(null);
+      setClosing(false);
+      pausedRef.current = false;
+    }, 320);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   return (
     <>
@@ -656,23 +682,26 @@ function DraggableCarousel({ images }: { images: string[] }) {
           ))}
         </div>
       </div>
-      {zoomed && (
-        <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-6 animate-in fade-in"
-          onClick={() => {
-            if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-            setZoomed(null);
-            pausedRef.current = false;
-          }}
-        >
-          <img
-            src={zoomed}
-            alt=""
-            className="max-h-[85vh] max-w-[90vw] rounded-3xl border-4 border-secondary object-contain"
-            style={{ boxShadow: "var(--shadow-honey)", animation: "zoomPop 300ms ease-out" }}
-          />
-        </div>
-      )}
+      {zoomed &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/70 p-4 sm:p-8 ${
+              closing ? "zoom-overlay-out" : "zoom-overlay-in"
+            }`}
+            onClick={closeZoom}
+          >
+            <img
+              src={zoomed}
+              alt=""
+              className={`max-h-[90vh] max-w-[92vw] rounded-3xl border-4 border-secondary object-contain ${
+                closing ? "zoom-img-out" : "zoom-img-in"
+              }`}
+              style={{ boxShadow: "var(--shadow-honey)" }}
+            />
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
