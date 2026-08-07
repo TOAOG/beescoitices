@@ -173,25 +173,28 @@ function Index() {
         aria-hidden
         className="hex-texture pointer-events-none fixed inset-0 z-0 opacity-[0.12]"
       />
-      <div className="relative z-10">
+      <div className="relative z-10 pt-16">
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
           <a href="#top" className="flex min-w-0 items-center gap-2">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
               🐝
             </span>
-            <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
+            <span className="hidden truncate text-lg font-extrabold tracking-tight sm:inline sm:text-xl">
               {c.brand}
             </span>
           </a>
-          <nav className="hidden gap-6 text-sm font-medium md:flex">
-            <a href="#galeria" className="hover:text-accent">Galeria</a>
-            <a href="#sobre" className="hover:text-accent">Quem somos</a>
-            <a href="#contato" className="hover:text-accent">Contato</a>
+          <nav className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto text-xs font-medium sm:gap-6 sm:text-sm">
+            <a href="#galeria" className="shrink-0 hover:text-accent">Cardápio</a>
+            <a href="#sobre" className="shrink-0 hover:text-accent">Quem somos</a>
+            {c.carousel.length > 0 && (
+              <a href="#delicias" className="shrink-0 hover:text-accent">Mais delícias</a>
+            )}
+            <a href="#contato" className="shrink-0 hover:text-accent">Contato</a>
           </nav>
-          <Button asChild variant="default" size="sm" className="shrink-0 gap-2">
+          <Button asChild variant="default" size="sm" className="hidden shrink-0 gap-2 sm:inline-flex">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon className="h-4 w-4" />
               WhatsApp
@@ -207,7 +210,7 @@ function Index() {
       {/* Hero */}
       <section
         id="top"
-        className="relative overflow-hidden border-b border-border"
+        className="relative scroll-mt-16 overflow-hidden border-b border-border"
         style={{ background: "var(--gradient-honey)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
@@ -264,7 +267,7 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
+        className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
       >
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.galleryTitle}</h2>
@@ -310,7 +313,7 @@ function Index() {
       {/* About */}
       <section
         id="sobre"
-        className="relative overflow-hidden border-y border-border reveal-zoom"
+        className="relative scroll-mt-20 overflow-hidden border-y border-border reveal-zoom"
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
@@ -341,7 +344,10 @@ function Index() {
 
       {/* Carousel */}
       {c.carousel.length > 0 && (
-        <section className="section-fade-top overflow-hidden border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur">
+        <section
+          id="delicias"
+          className="section-fade-top scroll-mt-20 border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur"
+        >
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.carouselTitle}</h2>
             <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
@@ -351,7 +357,7 @@ function Index() {
       )}
 
       {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
+      <section id="contato" className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
