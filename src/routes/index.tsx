@@ -548,6 +548,7 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const draggingRef = useRef(false);
   const dragStartX = useRef(0);
   const dragStartOffset = useRef(0);
+  const movedRef = useRef(0);
   const widthRef = useRef(0);
   const [zoomed, setZoomed] = useState<string | null>(null);
   const zoomTimer = useRef<number | null>(null);
@@ -597,24 +598,25 @@ function DraggableCarousel({ images }: { images: string[] }) {
     draggingRef.current = true;
     dragStartX.current = e.clientX;
     dragStartOffset.current = offsetRef.current;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    movedRef.current = 0;
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!draggingRef.current) return;
     const dx = e.clientX - dragStartX.current;
+    movedRef.current = Math.max(movedRef.current, Math.abs(dx));
     offsetRef.current = dragStartOffset.current - dx;
   };
   const endDrag = (e: React.PointerEvent) => {
     if (draggingRef.current) {
       draggingRef.current = false;
-      try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
+      if (movedRef.current <= 6 && target?.dataset.src) {
+        openZoom(target.dataset.src);
+      }
     }
   };
 
-  const handleImageClick = (src: string, e: React.MouseEvent) => {
-    // Ignore click if user was actually dragging
-    const moved = Math.abs(e.clientX - dragStartX.current);
-    if (moved > 6) return;
+  const openZoom = (src: string) => {
     setZoomed(src);
     pausedRef.current = true;
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
@@ -639,7 +641,7 @@ function DraggableCarousel({ images }: { images: string[] }) {
             <button
               type="button"
               key={i}
-              onClick={(e) => handleImageClick(src, e)}
+              data-src={src}
               className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
               style={{ boxShadow: "var(--shadow-honey)" }}
             >
