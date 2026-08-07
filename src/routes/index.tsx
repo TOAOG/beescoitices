@@ -558,7 +558,9 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const movedRef = useRef(0);
   const widthRef = useRef(0);
   const [zoomed, setZoomed] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
   const zoomTimer = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
 
   // Loop the images so drag/scroll is seamless
   const loop = [...images, ...images, ...images];
@@ -624,14 +626,31 @@ function DraggableCarousel({ images }: { images: string[] }) {
   };
 
   const openZoom = (src: string) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setClosing(false);
     setZoomed(src);
     pausedRef.current = true;
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-    zoomTimer.current = window.setTimeout(() => {
-      setZoomed(null);
-      pausedRef.current = false;
-    }, 3000);
+    zoomTimer.current = window.setTimeout(closeZoom, 3000);
   };
+
+  function closeZoom() {
+    if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+    setClosing(true);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setZoomed(null);
+      setClosing(false);
+      pausedRef.current = false;
+    }, 320);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   return (
     <>
@@ -663,23 +682,26 @@ function DraggableCarousel({ images }: { images: string[] }) {
           ))}
         </div>
       </div>
-      {zoomed && (
-        <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-6 animate-in fade-in"
-          onClick={() => {
-            if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-            setZoomed(null);
-            pausedRef.current = false;
-          }}
-        >
-          <img
-            src={zoomed}
-            alt=""
-            className="max-h-[85vh] max-w-[90vw] rounded-3xl border-4 border-secondary object-contain"
-            style={{ boxShadow: "var(--shadow-honey)", animation: "zoomPop 300ms ease-out" }}
-          />
-        </div>
-      )}
+      {zoomed &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/70 p-4 sm:p-8 ${
+              closing ? "zoom-overlay-out" : "zoom-overlay-in"
+            }`}
+            onClick={closeZoom}
+          >
+            <img
+              src={zoomed}
+              alt=""
+              className={`max-h-[90vh] max-w-[92vw] rounded-3xl border-4 border-secondary object-contain ${
+                closing ? "zoom-img-out" : "zoom-img-in"
+              }`}
+              style={{ boxShadow: "var(--shadow-honey)" }}
+            />
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
