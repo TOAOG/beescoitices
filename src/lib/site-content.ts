@@ -139,6 +139,23 @@ export function useSiteContent() {
   return content;
 }
 
+/** Same as useSiteContent but also reports whether the server state arrived. */
+export function useSiteContentState() {
+  const [state, setState] = useState<{ content: SiteContent; loaded: boolean }>({
+    content: defaultContent,
+    loaded: false,
+  });
+  useEffect(() => {
+    const fn = () => setState({ content: cache, loaded });
+    fn();
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  }, []);
+  return state;
+}
+
 export function buildWhatsappUrl(number: string, message: string) {
   const clean = number.replace(/\D/g, "");
   return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
