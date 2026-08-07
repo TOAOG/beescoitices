@@ -510,7 +510,10 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
             size="lg"
             onClick={async () => {
               const ok = await saveContent(draft);
-              if (ok) toast.success("Alterações salvas!");
+              if (ok) {
+                dirty.current = false;
+                toast.success("Alterações salvas!");
+              }
               else toast.error("Erro ao salvar. Tente reduzir o tamanho das imagens.");
             }}
           >
