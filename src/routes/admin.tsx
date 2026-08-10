@@ -131,11 +131,58 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
     setDraft((d) => ({ ...d, carousel: d.carousel.filter((_, i) => i !== idx) }));
   };
 
+  const moveCarousel = (from: number, to: number) => {
+    if (from === to || to < 0) return;
+    dirty.current = true;
+    setDraft((d) => {
+      const next = [...d.carousel];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return { ...d, carousel: next };
+    });
+  };
+
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveError(null);
+    const toastId = toast.loading("Salvando alterações…");
+    const res = await saveContent(draft);
+    setSaving(false);
+    if (res.ok) {
+      dirty.current = false;
+      setLastSavedAt(new Date());
+      toast.success("Alterações salvas com sucesso!", { id: toastId });
+    } else {
+      const msg = res.error?.includes("Senha")
+        ? "Sessão expirada: entre novamente para salvar."
+        : res.error || "Erro desconhecido ao salvar.";
+      setSaveError(msg);
+      toast.error(`Não foi possível salvar: ${msg}`, { id: toastId });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-muted/30">
-      {!loaded && (
-        <div className="bg-primary/20 py-2 text-center text-sm">
-          Carregando conteúdo salvo…
+      {!loaded ? (
+        <div className="flex items-center justify-center gap-2 bg-primary/20 py-2 text-center text-sm">
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-secondary border-t-transparent" />
+          Sincronizando conteúdo salvo…
+        </div>
+      ) : (
+        <div className="bg-muted py-2 text-center text-xs text-muted-foreground">
+          {saveError
+            ? `⚠️ ${saveError}`
+            : lastSavedAt
+              ? `✅ Salvo às ${lastSavedAt.toLocaleTimeString("pt-BR")}`
+              : dirty.current
+                ? "✏️ Alterações não salvas"
+                : "✅ Conteúdo sincronizado com o servidor"}
         </div>
       )}
       <header className="sticky top-0 z-10 border-b border-border bg-secondary text-secondary-foreground">
