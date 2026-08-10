@@ -218,7 +218,7 @@ function SiteHeader({
             aria-expanded={open}
             aria-label={open ? "Fechar menu" : "Abrir menu"}
           >
-            {open ? <Menu className="h-5 w-5 rotate-90 transition-transform" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
       </div>
