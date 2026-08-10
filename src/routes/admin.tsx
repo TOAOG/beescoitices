@@ -415,21 +415,76 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
             {draft.carousel.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhuma imagem no carrossel ainda.</p>
             ) : (
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-                {draft.carousel.map((src, i) => (
-                  <div key={i} className="relative">
-                    <img src={src} alt="" className="aspect-square w-full rounded-md border object-cover" />
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="absolute right-1 top-1 h-6 px-2 text-xs"
-                      onClick={() => removeCarousel(i)}
+              <>
+                <p className="text-xs text-muted-foreground">
+                  Arraste as imagens para reordenar. A ordem só é aplicada ao site depois de salvar.
+                </p>
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                  {draft.carousel.map((src, i) => (
+                    <div
+                      key={`${i}-${src.slice(-20)}`}
+                      draggable
+                      onDragStart={() => setDragIdx(i)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setOverIdx(i);
+                      }}
+                      onDragLeave={() => setOverIdx((o) => (o === i ? null : o))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragIdx !== null) moveCarousel(dragIdx, i);
+                        setDragIdx(null);
+                        setOverIdx(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragIdx(null);
+                        setOverIdx(null);
+                      }}
+                      className={`relative cursor-grab rounded-md ring-offset-2 transition active:cursor-grabbing ${
+                        dragIdx === i ? "opacity-40" : ""
+                      } ${overIdx === i && dragIdx !== i ? "ring-2 ring-accent" : ""}`}
                     >
-                      ✕
-                    </Button>
-                  </div>
-                ))}
-              </div>
+                      <img
+                        src={src}
+                        alt=""
+                        draggable={false}
+                        className="pointer-events-none aspect-square w-full rounded-md border object-cover"
+                      />
+                      <span className="absolute left-1 top-1 rounded bg-secondary/90 px-1.5 text-xs font-bold text-secondary-foreground">
+                        {i + 1}
+                      </span>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="absolute right-1 top-1 h-6 px-2 text-xs"
+                        onClick={() => removeCarousel(i)}
+                      >
+                        ✕
+                      </Button>
+                      <div className="mt-1 flex justify-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-6 px-2 text-xs"
+                          disabled={i === 0}
+                          onClick={() => moveCarousel(i, i - 1)}
+                        >
+                          ←
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-6 px-2 text-xs"
+                          disabled={i === draft.carousel.length - 1}
+                          onClick={() => moveCarousel(i, i + 1)}
+                        >
+                          →
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
@@ -550,21 +605,18 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
           >
             Exportar JSON
           </Button>
-          <Button variant="outline" onClick={() => setDraft(current)}>
+          <Button variant="outline" disabled={saving} onClick={() => setDraft(current)}>
             Descartar
           </Button>
-          <Button
-            size="lg"
-            onClick={async () => {
-              const ok = await saveContent(draft);
-              if (ok) {
-                dirty.current = false;
-                toast.success("Alterações salvas!");
-              }
-              else toast.error("Erro ao salvar. Tente reduzir o tamanho das imagens.");
-            }}
-          >
-            💾 Salvar alterações
+          <Button size="lg" disabled={saving || !loaded} onClick={handleSave}>
+            {saving ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Salvando…
+              </span>
+            ) : (
+              "💾 Salvar alterações"
+            )}
           </Button>
         </div>
       </div>
