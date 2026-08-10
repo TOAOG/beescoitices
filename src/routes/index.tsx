@@ -99,11 +99,171 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Index,
+  component: IndexRoute,
 });
+
+function IndexRoute() {
+  return (
+    <I18nProvider>
+      <Index />
+    </I18nProvider>
+  );
+}
+
+const NAV_SECTIONS = [
+  { id: "galeria", label: "Cardápio" },
+  { id: "sobre", label: "Quem somos" },
+  { id: "delicias", label: "Mais delícias" },
+  { id: "contato", label: "Contato" },
+];
+
+function useActiveSection(ids: string[]) {
+  const [activeId, setActiveId] = useState<string>("");
+  useEffect(() => {
+    const onScroll = () => {
+      const probe = window.innerHeight * 0.35;
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) current = id;
+      }
+      setActiveId(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ids.join(",")]);
+  return activeId;
+}
+
+function SiteHeader({
+  brand,
+  wa,
+  progress,
+  hasCarousel,
+}: {
+  brand: string;
+  wa: string;
+  progress: number;
+  hasCarousel: boolean;
+}) {
+  const { t, lang, setLang, translating } = useI18n();
+  const [open, setOpen] = useState(false);
+  const links = NAV_SECTIONS.filter((s) => s.id !== "delicias" || hasCarousel);
+  const active = useActiveSection(links.map((l) => l.id));
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+      <div className="container mx-auto grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 lg:flex lg:justify-between">
+        <a href="#top" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
+            🐝
+          </span>
+          <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
+            {brand}
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
+          {links.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              className={`relative shrink-0 py-1 transition-colors ${
+                active === l.id ? "text-accent" : "hover:text-accent"
+              }`}
+            >
+              {t(l.label)}
+              <span
+                className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-accent transition-all duration-300 ${
+                  active === l.id ? "w-full opacity-100" : "w-0 opacity-0"
+                }`}
+              />
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-1.5"
+            onClick={() => setLang(lang === "pt" ? "en" : "pt")}
+            aria-label="Trocar idioma / Switch language"
+          >
+            {translating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Languages className="h-4 w-4" />
+            )}
+            {lang === "pt" ? "EN" : "PT"}
+          </Button>
+          <Button asChild size="sm" className="hidden shrink-0 gap-2 lg:inline-flex">
+            <a href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon className="h-4 w-4" />
+              WhatsApp
+            </a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 px-2 lg:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+          >
+            {open ? <Menu className="h-5 w-5 rotate-90 transition-transform" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur transition-[max-height,opacity] duration-300 lg:hidden ${
+          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <nav className="container mx-auto flex flex-col gap-1 px-4 py-3 text-sm font-medium">
+          {links.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              onClick={() => setOpen(false)}
+              className={`rounded-lg px-3 py-2 transition-colors ${
+                active === l.id
+                  ? "bg-primary/20 text-accent"
+                  : "hover:bg-muted"
+              }`}
+            >
+              {t(l.label)}
+            </a>
+          ))}
+          <Button asChild size="sm" className="mt-2 gap-2">
+            <a href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon className="h-4 w-4" />
+              WhatsApp
+            </a>
+          </Button>
+        </nav>
+      </div>
+
+      <div
+        className="absolute bottom-0 left-0 h-1 bg-accent transition-[width] duration-100 ease-out"
+        style={{ width: `${progress}%` }}
+      />
+    </header>
+  );
+}
 
 function Index() {
   const c = useSiteContent();
+  const { t } = useI18n();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
