@@ -99,7 +99,9 @@ if (typeof window !== "undefined") {
     });
 }
 
-export async function saveContent(content: SiteContent) {
+export async function saveContent(
+  content: SiteContent,
+): Promise<{ ok: boolean; error?: string }> {
   const password = sessionStorage.getItem(AUTH_PASS_KEY) ?? "";
   try {
     await saveSiteContentFn({
@@ -109,10 +111,11 @@ export async function saveContent(content: SiteContent) {
     listeners.forEach((fn) => fn());
     try { await idbSet(STORAGE_KEY, content); } catch { /* ignore */ }
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-    return true;
+    return { ok: true };
   } catch (e) {
     console.error("saveContent failed", e);
-    return false;
+    const msg = e instanceof Error ? e.message : String(e);
+    return { ok: false, error: msg };
   }
 }
 

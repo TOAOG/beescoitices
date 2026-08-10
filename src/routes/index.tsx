@@ -6,6 +6,8 @@ import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
 import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 import { CinematicIntro } from "@/components/CinematicIntro";
+import { I18nProvider, useI18n } from "@/lib/i18n";
+import { Menu, X, Languages, Loader2 } from "lucide-react";
 
 function useHiveCols() {
   const [cols, setCols] = useState(4);
@@ -97,11 +99,171 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Index,
+  component: IndexRoute,
 });
+
+function IndexRoute() {
+  return (
+    <I18nProvider>
+      <Index />
+    </I18nProvider>
+  );
+}
+
+const NAV_SECTIONS = [
+  { id: "galeria", label: "Cardápio" },
+  { id: "sobre", label: "Quem somos" },
+  { id: "delicias", label: "Mais delícias" },
+  { id: "contato", label: "Contato" },
+];
+
+function useActiveSection(ids: string[]) {
+  const [activeId, setActiveId] = useState<string>("");
+  useEffect(() => {
+    const onScroll = () => {
+      const probe = window.innerHeight * 0.35;
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) current = id;
+      }
+      setActiveId(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ids.join(",")]);
+  return activeId;
+}
+
+function SiteHeader({
+  brand,
+  wa,
+  progress,
+  hasCarousel,
+}: {
+  brand: string;
+  wa: string;
+  progress: number;
+  hasCarousel: boolean;
+}) {
+  const { t, lang, setLang, translating } = useI18n();
+  const [open, setOpen] = useState(false);
+  const links = NAV_SECTIONS.filter((s) => s.id !== "delicias" || hasCarousel);
+  const active = useActiveSection(links.map((l) => l.id));
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+      <div className="container mx-auto grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 lg:flex lg:justify-between">
+        <a href="#top" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
+            🐝
+          </span>
+          <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
+            {brand}
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
+          {links.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              className={`relative shrink-0 py-1 transition-colors ${
+                active === l.id ? "text-accent" : "hover:text-accent"
+              }`}
+            >
+              {t(l.label)}
+              <span
+                className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-accent transition-all duration-300 ${
+                  active === l.id ? "w-full opacity-100" : "w-0 opacity-0"
+                }`}
+              />
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-1.5"
+            onClick={() => setLang(lang === "pt" ? "en" : "pt")}
+            aria-label="Trocar idioma / Switch language"
+          >
+            {translating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Languages className="h-4 w-4" />
+            )}
+            {lang === "pt" ? "EN" : "PT"}
+          </Button>
+          <Button asChild size="sm" className="hidden shrink-0 gap-2 lg:inline-flex">
+            <a href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon className="h-4 w-4" />
+              WhatsApp
+            </a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0 px-2 lg:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur transition-[max-height,opacity] duration-300 lg:hidden ${
+          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <nav className="container mx-auto flex flex-col gap-1 px-4 py-3 text-sm font-medium">
+          {links.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              onClick={() => setOpen(false)}
+              className={`rounded-lg px-3 py-2 transition-colors ${
+                active === l.id
+                  ? "bg-primary/20 text-accent"
+                  : "hover:bg-muted"
+              }`}
+            >
+              {t(l.label)}
+            </a>
+          ))}
+          <Button asChild size="sm" className="mt-2 gap-2">
+            <a href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon className="h-4 w-4" />
+              WhatsApp
+            </a>
+          </Button>
+        </nav>
+      </div>
+
+      <div
+        className="absolute bottom-0 left-0 h-1 bg-accent transition-[width] duration-100 ease-out"
+        style={{ width: `${progress}%` }}
+      />
+    </header>
+  );
+}
 
 function Index() {
   const c = useSiteContent();
+  const { t } = useI18n();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -176,36 +338,12 @@ function Index() {
       <div className="relative z-10 pt-16">
       <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
       {/* Header */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
-          <a href="#top" className="flex min-w-0 items-center gap-2">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
-              🐝
-            </span>
-            <span className="hidden truncate text-lg font-extrabold tracking-tight sm:inline sm:text-xl">
-              {c.brand}
-            </span>
-          </a>
-          <nav className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto text-xs font-medium sm:gap-6 sm:text-sm">
-            <a href="#galeria" className="shrink-0 hover:text-accent">Cardápio</a>
-            <a href="#sobre" className="shrink-0 hover:text-accent">Quem somos</a>
-            {c.carousel.length > 0 && (
-              <a href="#delicias" className="shrink-0 hover:text-accent">Mais delícias</a>
-            )}
-            <a href="#contato" className="shrink-0 hover:text-accent">Contato</a>
-          </nav>
-          <Button asChild variant="default" size="sm" className="hidden shrink-0 gap-2 sm:inline-flex">
-            <a href={wa} target="_blank" rel="noopener noreferrer">
-              <WhatsappIcon className="h-4 w-4" />
-              WhatsApp
-            </a>
-          </Button>
-        </div>
-        <div
-          className="absolute bottom-0 left-0 h-1 bg-accent transition-[width] duration-100 ease-out"
-          style={{ width: `${progress}%` }}
-        />
-      </header>
+      <SiteHeader
+        brand={c.brand}
+        wa={wa}
+        progress={progress}
+        hasCarousel={c.carousel.length > 0}
+      />
 
       {/* Hero */}
       <section
@@ -217,7 +355,7 @@ function Index() {
         <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground sm:text-xs">
-              🍪 Um mundo de delícias te espera!
+              {t("🍪 Um mundo de delícias te espera!")}
             </span>
             {c.heroImage && (
               <div
@@ -247,17 +385,17 @@ function Index() {
               <span className="align-baseline text-secondary" style={{ verticalAlign: "baseline" }}>scoitices</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
-              {c.heroSubtitle}
+              {t(c.heroSubtitle)}
             </p>
             <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
                   <WhatsappIcon />
-                  {c.heroCta}
+                  {t(c.heroCta)}
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <a href="#galeria">Ver cardápio</a>
+                <a href="#galeria">{t("Ver cardápio")}</a>
               </Button>
             </div>
           </div>
@@ -270,8 +408,8 @@ function Index() {
         className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
       >
         <div className="mb-12 text-center reveal sm:mb-20">
-          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.galleryTitle}</h2>
-          <p className="mt-2 text-muted-foreground">{c.gallerySubtitle}</p>
+          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
+          <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
         </div>
 
         {c.gallery.length > 0 && (
@@ -293,10 +431,10 @@ function Index() {
                 />
               ))}
               <div className="absolute bottom-0 left-0 right-0 bg-secondary/90 px-4 py-3 text-secondary-foreground">
-                <p className="text-lg font-bold">{c.gallery[active]?.caption}</p>
+                <p className="text-lg font-bold">{t(c.gallery[active]?.caption ?? "")}</p>
                 {c.gallery[active]?.description && (
                   <p className="mt-1 text-sm text-secondary-foreground/80">
-                    {c.gallery[active]?.description}
+                    {t(c.gallery[active]?.description ?? "")}
                   </p>
                 )}
               </div>
@@ -326,17 +464,17 @@ function Index() {
                 className="max-h-64 w-auto object-contain sm:max-h-80"
               />
             ) : (
-              <div className="grid h-48 w-48 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-primary/60 sm:h-64 sm:w-64">
-                Adicione um PNG no admin
+              <div className="grid h-48 w-48 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-center text-primary/60 sm:h-64 sm:w-64">
+                {t("Adicione um PNG no admin")}
               </div>
             )}
           </div>
           <div className="reveal-right text-secondary-foreground">
             <h2 className="text-2xl font-extrabold text-primary sm:text-3xl md:text-4xl">
-              {c.aboutTitle}
+              {t(c.aboutTitle)}
             </h2>
             <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
-              {c.aboutText}
+              {t(c.aboutText)}
             </p>
           </div>
         </div>
@@ -349,8 +487,8 @@ function Index() {
           className="section-fade-top scroll-mt-20 border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur"
         >
           <div className="mb-12 text-center reveal sm:mb-16">
-            <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.carouselTitle}</h2>
-            <p className="mt-2 text-muted-foreground">{c.carouselSubtitle}</p>
+            <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
+            <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
           </div>
           <DraggableCarousel images={c.carousel} />
         </section>
@@ -361,8 +499,8 @@ function Index() {
         <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
           style={{ boxShadow: "var(--shadow-honey)" }}
         >
-          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{c.contactTitle}</h2>
-          <p className="mt-3 text-muted-foreground">{c.contactText}</p>
+          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.contactTitle)}</h2>
+          <p className="mt-3 text-muted-foreground">{t(c.contactText)}</p>
           <Button
             asChild
             size="lg"
@@ -370,7 +508,7 @@ function Index() {
           >
             <a href={wa} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon className="h-6 w-6" />
-              Chamar no WhatsApp
+              {t("Chamar no WhatsApp")}
             </a>
           </Button>
         </div>
@@ -378,7 +516,7 @@ function Index() {
 
       <footer className="border-t border-border bg-secondary py-8 text-center text-secondary-foreground">
         <p className="text-sm">
-          © {new Date().getFullYear()} {c.brand}, idealizado por{" "}
+          © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
           <a
             href="https://melpoletini.lovable.app"
             target="_blank"
@@ -390,7 +528,7 @@ function Index() {
           !
         </p>
         <p className="mt-1 text-sm">
-          Desenvolvido com ❤ e 🍯 por{" "}
+          {t("Desenvolvido com ❤ e 🍯 por")}{" "}
           <a
             href="https://toaogigio.lovable.app/"
             target="_blank"
