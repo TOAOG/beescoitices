@@ -436,14 +436,14 @@ function Index() {
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
           <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
+          <Arabesque className="mt-5" />
         </div>
 
         {c.gallery.length > 0 && (
           <div className="grid gap-8 md:grid-cols-[2fr,3fr] reveal">
             <div
               ref={mainViewRef}
-              className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary self-start"
-              style={{ boxShadow: "var(--shadow-honey)" }}
+              className="ornate-frame relative aspect-square self-start overflow-hidden"
             >
               {c.gallery.map((g, i) => (
                 <img
@@ -481,6 +481,14 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              "radial-gradient(60% 55% at 15% 20%, color-mix(in oklab, var(--plum) 45%, transparent), transparent 70%), radial-gradient(55% 50% at 85% 80%, color-mix(in oklab, var(--honey) 35%, transparent), transparent 70%)",
+          }}
+        />
         <div className="container relative mx-auto grid gap-10 px-4 py-24 sm:py-40 md:grid-cols-2 md:items-center md:py-[22rem]">
           <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
@@ -502,6 +510,7 @@ function Index() {
             <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
               {t(c.aboutText)}
             </p>
+            <Arabesque className="mt-8 !mx-0 text-lavender" />
           </div>
         </div>
       </section>
@@ -515,6 +524,7 @@ function Index() {
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
             <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
+            <Arabesque className="mt-5" />
           </div>
           <DraggableCarousel images={c.carousel} />
         </section>
@@ -522,11 +532,13 @@ function Index() {
 
       {/* Contact */}
       <section id="contato" className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
-        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
-          style={{ boxShadow: "var(--shadow-honey)" }}
+        <div
+          className="ornate-frame reveal mx-auto max-w-2xl p-6 text-center sm:p-8 md:p-12"
+          style={{ background: "var(--gradient-lilac)" }}
         >
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.contactTitle)}</h2>
-          <p className="mt-3 text-muted-foreground">{t(c.contactText)}</p>
+          <p className="mt-3 text-secondary/80">{t(c.contactText)}</p>
+          <Arabesque className="mt-5" />
           <Button
             asChild
             size="lg"
