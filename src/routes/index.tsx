@@ -552,7 +552,9 @@ function Index() {
         </div>
       </section>
 
-      <footer className="border-t border-border bg-secondary py-8 text-center text-secondary-foreground">
+      <footer className="relative border-t border-border bg-secondary py-10 text-center text-secondary-foreground">
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-70" />
+        <Arabesque className="mb-6 text-lavender" />
         <p className="text-sm">
           © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
           <a
