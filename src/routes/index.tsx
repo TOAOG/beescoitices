@@ -83,6 +83,30 @@ function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
+/** Arabesco decorativo usado como divisor / ornamento de seção. */
+function Arabesque({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={`arabesque ${className}`}
+      viewBox="0 0 560 44"
+      fill="none"
+      aria-hidden="true"
+    >
+      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M10 22c60 0 60-14 110-14s50 14 110 14" opacity=".7" />
+        <path d="M10 22c60 0 60 14 110 14s50-14 110-14" opacity=".7" />
+        <path d="M550 22c-60 0-60-14-110-14s-50 14-110 14" opacity=".7" />
+        <path d="M550 22c-60 0-60 14-110 14s-50-14-110-14" opacity=".7" />
+        <path d="M262 22c0-9 7-16 18-16s18 7 18 16-7 16-18 16-18-7-18-16z" />
+        <path d="M280 6V0M280 38v6" opacity=".5" />
+      </g>
+      <circle cx="280" cy="22" r="4" fill="currentColor" />
+      <circle cx="120" cy="22" r="3" fill="currentColor" opacity=".6" />
+      <circle cx="440" cy="22" r="3" fill="currentColor" opacity=".6" />
+    </svg>
+  );
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -348,24 +372,25 @@ function Index() {
       {/* Hero */}
       <section
         id="top"
-        className="relative scroll-mt-16 overflow-hidden border-b border-border"
-        style={{ background: "var(--gradient-honey)" }}
+        className="bloom-glow relative scroll-mt-16 overflow-hidden border-b border-border"
+        style={{ background: "var(--gradient-bloom)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-60" />
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 bottom-0 opacity-60" />
         <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground sm:text-xs">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-lilac/70 bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-lilac)] sm:text-xs">
               {t("🍪 Um mundo de delícias te espera!")}
             </span>
             {c.heroImage && (
               <div
-                className="mb-8 h-40 w-40 overflow-hidden rounded-full border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
-                style={{ boxShadow: "var(--shadow-honey)" }}
+                className="ornate-circle mb-10 h-40 w-40 border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
               >
                 <img
                   src={c.heroImage}
                   alt={c.heroTitle}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full rounded-full object-cover"
                 />
               </div>
             )}
@@ -387,6 +412,7 @@ function Index() {
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {t(c.heroSubtitle)}
             </p>
+            <Arabesque className="mt-6" />
             <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -410,14 +436,14 @@ function Index() {
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
           <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
+          <Arabesque className="mt-5" />
         </div>
 
         {c.gallery.length > 0 && (
           <div className="grid gap-8 md:grid-cols-[2fr,3fr] reveal">
             <div
               ref={mainViewRef}
-              className="relative aspect-square overflow-hidden rounded-3xl border-4 border-secondary self-start"
-              style={{ boxShadow: "var(--shadow-honey)" }}
+              className="ornate-frame relative aspect-square self-start overflow-hidden"
             >
               {c.gallery.map((g, i) => (
                 <img
@@ -455,6 +481,14 @@ function Index() {
         style={{ background: "var(--hive)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              "radial-gradient(60% 55% at 15% 20%, color-mix(in oklab, var(--plum) 45%, transparent), transparent 70%), radial-gradient(55% 50% at 85% 80%, color-mix(in oklab, var(--honey) 35%, transparent), transparent 70%)",
+          }}
+        />
         <div className="container relative mx-auto grid gap-10 px-4 py-24 sm:py-40 md:grid-cols-2 md:items-center md:py-[22rem]">
           <div className="reveal-left flex items-center justify-center">
             {c.aboutImage ? (
@@ -476,6 +510,7 @@ function Index() {
             <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
               {t(c.aboutText)}
             </p>
+            <Arabesque className="mt-8 !mx-0 text-lavender" />
           </div>
         </div>
       </section>
@@ -489,6 +524,7 @@ function Index() {
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
             <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
+            <Arabesque className="mt-5" />
           </div>
           <DraggableCarousel images={c.carousel} />
         </section>
@@ -496,11 +532,13 @@ function Index() {
 
       {/* Contact */}
       <section id="contato" className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
-        <div className="mx-auto max-w-2xl rounded-3xl border-4 border-secondary bg-card p-6 text-center sm:p-8 md:p-12 reveal"
-          style={{ boxShadow: "var(--shadow-honey)" }}
+        <div
+          className="ornate-frame reveal mx-auto max-w-2xl p-6 text-center sm:p-8 md:p-12"
+          style={{ background: "var(--gradient-lilac)" }}
         >
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.contactTitle)}</h2>
-          <p className="mt-3 text-muted-foreground">{t(c.contactText)}</p>
+          <p className="mt-3 text-secondary/80">{t(c.contactText)}</p>
+          <Arabesque className="mt-5" />
           <Button
             asChild
             size="lg"
@@ -514,7 +552,9 @@ function Index() {
         </div>
       </section>
 
-      <footer className="border-t border-border bg-secondary py-8 text-center text-secondary-foreground">
+      <footer className="relative border-t border-border bg-secondary py-10 text-center text-secondary-foreground">
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-70" />
+        <Arabesque className="mb-6 text-lavender" />
         <p className="text-sm">
           © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
           <a
@@ -806,7 +846,7 @@ function DraggableCarousel({ images }: { images: string[] }) {
               type="button"
               key={i}
               data-src={src}
-              className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
+              className="ornate-frame h-64 w-64 shrink-0 overflow-hidden md:h-80 md:w-80"
               style={{ boxShadow: "var(--shadow-honey)" }}
             >
               <img
