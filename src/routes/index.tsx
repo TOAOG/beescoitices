@@ -106,7 +106,7 @@ function Arabesque({ className = "" }: { className?: string }) {
             <path d="M230 28c-24 0-33 17-53 17-13 0-21-9-17-18 3-7 13-9 18-3" opacity=".75" />
             <path d="M232 28c-14-13-30-18-46-16 10 6 18 12 24 20-12 3-24 1-35-5 6 12 17 19 30 19" opacity=".45" />
             <path d="M40 28c-9 0-14-6-14-12 0-4 3-7 7-7s7 3 7 7-4 7-8 6" opacity=".8" />
-            <path d="M40 28c-9 0-14 6-14 12 0 4 3 7 7 7s7-3 7-7-4-7-8 6" opacity=".8" />
+            <path d="M40 28c-9 0-14 6-14 12 0 4 3 7 7 7s7-3 7-7-4-7-8-6" opacity=".8" />
             <circle cx="17" cy="28" r="2.4" fill="currentColor" stroke="none" opacity=".85" />
             <circle cx="145" cy="28" r="2" fill="currentColor" stroke="none" opacity=".45" />
           </g>
