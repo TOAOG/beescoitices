@@ -844,7 +844,7 @@ function DraggableCarousel({ images }: { images: string[] }) {
               type="button"
               key={i}
               data-src={src}
-              className="h-64 w-64 shrink-0 overflow-hidden rounded-3xl border-4 border-secondary md:h-80 md:w-80"
+              className="ornate-frame h-64 w-64 shrink-0 overflow-hidden md:h-80 md:w-80"
               style={{ boxShadow: "var(--shadow-honey)" }}
             >
               <img
