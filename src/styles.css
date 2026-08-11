@@ -59,6 +59,9 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-lavender: var(--lavender);
+  --color-lilac: var(--lilac);
+  --color-plum: var(--plum);
 }
 
 :root {
@@ -84,8 +87,15 @@
   --ring: oklch(0.78 0.18 90);
   --honey: oklch(0.78 0.2 80);
   --hive: oklch(0.18 0.02 80);
+  --lavender: oklch(0.9 0.05 305);
+  --lilac: oklch(0.8 0.09 300);
+  --plum: oklch(0.55 0.12 305);
   --gradient-honey: linear-gradient(135deg, oklch(0.88 0.18 95), oklch(0.75 0.2 70));
+  --gradient-bloom: linear-gradient(140deg, oklch(0.93 0.11 96) 0%, oklch(0.9 0.14 88) 38%, oklch(0.89 0.06 315) 72%, oklch(0.85 0.09 300) 100%);
+  --gradient-lilac: linear-gradient(135deg, oklch(0.92 0.05 305), oklch(0.83 0.09 300));
   --shadow-honey: 0 20px 50px -20px oklch(0.78 0.2 80 / 0.5);
+  --shadow-lilac: 0 24px 60px -24px oklch(0.6 0.12 302 / 0.45);
+  --shadow-ornate: 0 18px 48px -20px oklch(0.78 0.2 80 / 0.45), 0 26px 70px -30px oklch(0.6 0.12 302 / 0.5);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
