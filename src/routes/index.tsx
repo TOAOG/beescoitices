@@ -85,6 +85,7 @@ function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    // SEO metadata
     meta: [
       { title: "Beescoitices — Doces & Salgados artesanais 🐝" },
       {
