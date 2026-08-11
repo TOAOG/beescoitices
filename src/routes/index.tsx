@@ -88,21 +88,34 @@ function Arabesque({ className = "" }: { className?: string }) {
   return (
     <svg
       className={`arabesque ${className}`}
-      viewBox="0 0 560 44"
+      viewBox="0 0 560 56"
       fill="none"
       aria-hidden="true"
     >
-      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M10 22c60 0 60-14 110-14s50 14 110 14" opacity=".7" />
-        <path d="M10 22c60 0 60 14 110 14s50-14 110-14" opacity=".7" />
-        <path d="M550 22c-60 0-60-14-110-14s-50 14-110 14" opacity=".7" />
-        <path d="M550 22c-60 0-60 14-110 14s-50-14-110-14" opacity=".7" />
-        <path d="M262 22c0-9 7-16 18-16s18 7 18 16-7 16-18 16-18-7-18-16z" />
-        <path d="M280 6V0M280 38v6" opacity=".5" />
+      <g
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        {[1, -1].map((s) => (
+          <g key={s} transform={s === 1 ? undefined : "translate(560,0) scale(-1,1)"}>
+            <path d="M40 28h190" opacity=".5" />
+            <path d="M230 28c-26 0-34-19-56-19-15 0-24 11-19 22 4 9 17 11 23 4 5-6 2-15-6-15-5 0-8 4-7 8" />
+            <path d="M230 28c-24 0-33 17-53 17-13 0-21-9-17-18 3-7 13-9 18-3" opacity=".75" />
+            <path d="M232 28c-14-13-30-18-46-16 10 6 18 12 24 20-12 3-24 1-35-5 6 12 17 19 30 19" opacity=".45" />
+            <path d="M40 28c-9 0-14-6-14-12 0-4 3-7 7-7s7 3 7 7-4 7-8 6" opacity=".8" />
+            <path d="M40 28c-9 0-14 6-14 12 0 4 3 7 7 7s7-3 7-7-4-7-8 6" opacity=".8" />
+            <circle cx="17" cy="28" r="2.4" fill="currentColor" stroke="none" opacity=".85" />
+            <circle cx="145" cy="28" r="2" fill="currentColor" stroke="none" opacity=".45" />
+          </g>
+        ))}
+        <path d="M280 8l16 20-16 20-16-20z" opacity=".9" />
+        <path d="M280 2v6M280 48v6" opacity=".45" />
+        <path d="M266 28c-6-7-6-14 0-19M294 28c6-7 6-14 0-19" opacity=".55" />
       </g>
-      <circle cx="280" cy="22" r="4" fill="currentColor" />
-      <circle cx="120" cy="22" r="3" fill="currentColor" opacity=".6" />
-      <circle cx="440" cy="22" r="3" fill="currentColor" opacity=".6" />
+      <circle cx="280" cy="28" r="3.4" fill="currentColor" />
     </svg>
   );
 }
