@@ -745,6 +745,11 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const pausedRef = useRef(false);
   const draggingRef = useRef(false);
   const dragStartX = useRef(0);
+  const dragStartY = useRef(0);
+  const axisRef = useRef<"none" | "x" | "y">("none");
+  const velocityRef = useRef(0);
+  const lastMoveX = useRef(0);
+  const lastMoveT = useRef(0);
   const dragStartOffset = useRef(0);
   const movedRef = useRef(0);
   const widthRef = useRef(0);
@@ -775,7 +780,14 @@ function DraggableCarousel({ images }: { images: string[] }) {
       const dt = (t - last) / 1000;
       last = t;
       if (!pausedRef.current && !draggingRef.current && widthRef.current > 0) {
-        offsetRef.current += speed * dt;
+        // inércia após soltar o dedo
+        if (Math.abs(velocityRef.current) > 2) {
+          offsetRef.current -= velocityRef.current * dt;
+          velocityRef.current *= Math.pow(0.0025, dt);
+        } else {
+          velocityRef.current = 0;
+          offsetRef.current += speed * dt;
+        }
       }
       // wrap to keep offset within [0, width*2]
       if (widthRef.current > 0) {
@@ -796,24 +808,67 @@ function DraggableCarousel({ images }: { images: string[] }) {
 
   const onPointerDown = (e: React.PointerEvent) => {
     draggingRef.current = true;
+    axisRef.current = e.pointerType === "touch" ? "none" : "x";
     dragStartX.current = e.clientX;
+    dragStartY.current = e.clientY;
     dragStartOffset.current = offsetRef.current;
     movedRef.current = 0;
+    velocityRef.current = 0;
+    lastMoveX.current = e.clientX;
+    lastMoveT.current = performance.now();
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!draggingRef.current) return;
     const dx = e.clientX - dragStartX.current;
-    movedRef.current = Math.max(movedRef.current, Math.abs(dx));
-    offsetRef.current = dragStartOffset.current - dx;
-  };
-  const endDrag = (e: React.PointerEvent) => {
-    if (draggingRef.current) {
-      draggingRef.current = false;
-      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
-      if (movedRef.current <= 6 && target?.dataset.src) {
-        openZoom(target.dataset.src);
+    const dy = e.clientY - dragStartY.current;
+
+    // No touch, decide o eixo: se o gesto for vertical, deixa a página rolar
+    if (axisRef.current === "none") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        axisRef.current = "y";
+        draggingRef.current = false;
+        return;
+      }
+      axisRef.current = "x";
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* noop */
       }
     }
+
+    movedRef.current = Math.max(movedRef.current, Math.abs(dx));
+    offsetRef.current = dragStartOffset.current - dx;
+
+    const now = performance.now();
+    const elapsed = now - lastMoveT.current;
+    if (elapsed > 8) {
+      velocityRef.current = ((e.clientX - lastMoveX.current) / elapsed) * 1000;
+      lastMoveX.current = e.clientX;
+      lastMoveT.current = now;
+    }
+  };
+  const endDrag = (e: React.PointerEvent) => {
+    const wasDragging = draggingRef.current;
+    draggingRef.current = false;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      /* noop */
+    }
+    if (!wasDragging) {
+      axisRef.current = "none";
+      return;
+    }
+    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
+    if (movedRef.current <= 8 && target?.dataset.src) {
+      velocityRef.current = 0;
+      openZoom(target.dataset.src);
+    } else {
+      velocityRef.current = Math.max(-2500, Math.min(2500, velocityRef.current));
+    }
+    axisRef.current = "none";
   };
 
   const openZoom = (src: string) => {
@@ -846,12 +901,13 @@ function DraggableCarousel({ images }: { images: string[] }) {
   return (
     <>
       <div
-        className="relative cursor-grab overflow-hidden active:cursor-grabbing select-none"
+        className="relative cursor-grab overflow-hidden select-none active:cursor-grabbing"
+        style={{ touchAction: "pan-y" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onPointerLeave={endDrag}
+        onLostPointerCapture={endDrag}
       >
         <div ref={trackRef} className="flex w-max gap-6 will-change-transform">
           {loop.map((src, i) => (
