@@ -372,24 +372,25 @@ function Index() {
       {/* Hero */}
       <section
         id="top"
-        className="relative scroll-mt-16 overflow-hidden border-b border-border"
-        style={{ background: "var(--gradient-honey)" }}
+        className="bloom-glow relative scroll-mt-16 overflow-hidden border-b border-border"
+        style={{ background: "var(--gradient-bloom)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-60" />
+        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 bottom-0 opacity-60" />
         <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground sm:text-xs">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-lilac/70 bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-lilac)] sm:text-xs">
               {t("🍪 Um mundo de delícias te espera!")}
             </span>
             {c.heroImage && (
               <div
-                className="mb-8 h-40 w-40 overflow-hidden rounded-full border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
-                style={{ boxShadow: "var(--shadow-honey)" }}
+                className="ornate-circle mb-10 h-40 w-40 border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
               >
                 <img
                   src={c.heroImage}
                   alt={c.heroTitle}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full rounded-full object-cover"
                 />
               </div>
             )}
@@ -411,6 +412,7 @@ function Index() {
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {t(c.heroSubtitle)}
             </p>
+            <Arabesque className="mt-6" />
             <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
