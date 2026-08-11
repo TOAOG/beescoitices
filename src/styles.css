@@ -527,19 +527,19 @@ html {
 /* Arabesco divisor entre seções */
 .arabesque {
   display: block;
-  width: min(560px, 82vw);
+  width: min(620px, 88vw);
   margin-inline: auto;
-  height: 44px;
+  height: 56px;
   color: color-mix(in oklab, var(--plum) 70%, var(--hive));
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* Faixa de arabesco em fundo (padrão contínuo suave) */
 .arabesque-band {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'><g fill='none' stroke='%237c5aa0' stroke-opacity='0.35' stroke-width='1.4'><path d='M0 20 C 15 0, 30 0, 45 20 S 75 40, 90 20 S 120 0, 120 20'/><circle cx='45' cy='20' r='2.4'/><circle cx='90' cy='20' r='2.4'/></g></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='44' viewBox='0 0 160 44'><g fill='none' stroke='%237c5aa0' stroke-opacity='0.4' stroke-width='1.2' stroke-linecap='round'><path d='M0 22 C 18 22, 22 6, 38 6 C 50 6, 54 18, 44 22 C 36 25, 30 18, 36 14'/><path d='M80 22 C 62 22, 58 6, 42 6'/><path d='M80 22 C 98 22, 102 6, 118 6 C 130 6, 134 18, 124 22 C 116 25, 110 18, 116 14'/><path d='M160 22 C 142 22, 138 6, 122 6'/><path d='M64 22 l16 -10 16 10 -16 10 z'/><circle cx='80' cy='22' r='2.2' fill='%237c5aa0' stroke='none'/><path d='M0 22 C 18 22, 24 38, 40 38 C 52 38, 56 28, 48 24' stroke-opacity='0.25'/><path d='M160 22 C 142 22, 136 38, 120 38 C 108 38, 104 28, 112 24' stroke-opacity='0.25'/></g></svg>");
   background-repeat: repeat-x;
   background-position: center;
-  height: 40px;
+  height: 44px;
 }
 
 /* Brilho lilás pastel de fundo */
