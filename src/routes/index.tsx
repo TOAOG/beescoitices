@@ -83,6 +83,38 @@ function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
+/** Arabesco decorativo usado como divisor / ornamento de seção. */
+function Arabesque({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={`arabesque ${className}`}
+      viewBox="0 0 560 44"
+      fill="none"
+      aria-hidden="true"
+    >
+      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M10 22c60 0 60-14 110-14s50 14 110 14" opacity=".7" />
+        <path d="M10 22c60 0 60 14 110 14s50-14 110-14" opacity=".7" />
+        <path d="M550 22c-60 0-60-14-110-14s-50 14-110 14" opacity=".7" />
+        <path d="M550 22c-60 0-60 14-110 14s-50-14-110-14" opacity=".7" />
+        <path d="M262 22c0-9 7-16 18-16s18 7 18 16-7 16-18 16-18-7-18-16z" />
+        <path d="M280 6V0M280 38v6" opacity=".5" />
+      </g>
+      <circle cx="280" cy="22" r="4" fill="currentColor" />
+      <circle cx="120" cy="22" r="3" fill="currentColor" opacity=".6" />
+      <circle cx="440" cy="22" r="3" fill="currentColor" opacity=".6" />
+    </svg>
+  );
+}
+
+function UnusedWhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.606 3.41 4.554 4.34.616.287 2.035.888 2.72.888.817 0 2.542-.515 2.542-1.834 0-.688-.16-1.16-.833-1.203-.24-.014-.487-.087-.72-.087zM16.005 6.166C10.526 6.166 6.055 10.638 6.055 16.13c0 1.834.502 3.638 1.462 5.185L6 26.32l5.18-1.475a9.895 9.895 0 0 0 4.825 1.234c5.478 0 9.94-4.474 9.94-9.95 0-5.478-4.462-9.963-9.94-9.963zm0 18.204a8.13 8.13 0 0 1-4.24-1.176l-.298-.187-3.079.876.87-2.977-.2-.316a8.123 8.123 0 0 1-1.276-4.4c0-4.516 3.706-8.208 8.223-8.208 4.516 0 8.208 3.692 8.208 8.208 0 4.517-3.692 8.18-8.208 8.18z"/>
+    </svg>
+  );
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
