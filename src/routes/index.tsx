@@ -88,21 +88,34 @@ function Arabesque({ className = "" }: { className?: string }) {
   return (
     <svg
       className={`arabesque ${className}`}
-      viewBox="0 0 560 44"
+      viewBox="0 0 560 56"
       fill="none"
       aria-hidden="true"
     >
-      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M10 22c60 0 60-14 110-14s50 14 110 14" opacity=".7" />
-        <path d="M10 22c60 0 60 14 110 14s50-14 110-14" opacity=".7" />
-        <path d="M550 22c-60 0-60-14-110-14s-50 14-110 14" opacity=".7" />
-        <path d="M550 22c-60 0-60 14-110 14s-50-14-110-14" opacity=".7" />
-        <path d="M262 22c0-9 7-16 18-16s18 7 18 16-7 16-18 16-18-7-18-16z" />
-        <path d="M280 6V0M280 38v6" opacity=".5" />
+      <g
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        {[1, -1].map((s) => (
+          <g key={s} transform={s === 1 ? undefined : "translate(560,0) scale(-1,1)"}>
+            <path d="M40 28h190" opacity=".5" />
+            <path d="M230 28c-26 0-34-19-56-19-15 0-24 11-19 22 4 9 17 11 23 4 5-6 2-15-6-15-5 0-8 4-7 8" />
+            <path d="M230 28c-24 0-33 17-53 17-13 0-21-9-17-18 3-7 13-9 18-3" opacity=".75" />
+            <path d="M232 28c-14-13-30-18-46-16 10 6 18 12 24 20-12 3-24 1-35-5 6 12 17 19 30 19" opacity=".45" />
+            <path d="M40 28c-9 0-14-6-14-12 0-4 3-7 7-7s7 3 7 7-4 7-8 6" opacity=".8" />
+            <path d="M40 28c-9 0-14 6-14 12 0 4 3 7 7 7s7-3 7-7-4-7-8-6" opacity=".8" />
+            <circle cx="17" cy="28" r="2.4" fill="currentColor" stroke="none" opacity=".85" />
+            <circle cx="145" cy="28" r="2" fill="currentColor" stroke="none" opacity=".45" />
+          </g>
+        ))}
+        <path d="M280 8l16 20-16 20-16-20z" opacity=".9" />
+        <path d="M280 2v6M280 48v6" opacity=".45" />
+        <path d="M266 28c-6-7-6-14 0-19M294 28c6-7 6-14 0-19" opacity=".55" />
       </g>
-      <circle cx="280" cy="22" r="4" fill="currentColor" />
-      <circle cx="120" cy="22" r="3" fill="currentColor" opacity=".6" />
-      <circle cx="440" cy="22" r="3" fill="currentColor" opacity=".6" />
+      <circle cx="280" cy="28" r="3.4" fill="currentColor" />
     </svg>
   );
 }
@@ -732,6 +745,11 @@ function DraggableCarousel({ images }: { images: string[] }) {
   const pausedRef = useRef(false);
   const draggingRef = useRef(false);
   const dragStartX = useRef(0);
+  const dragStartY = useRef(0);
+  const axisRef = useRef<"none" | "x" | "y">("none");
+  const velocityRef = useRef(0);
+  const lastMoveX = useRef(0);
+  const lastMoveT = useRef(0);
   const dragStartOffset = useRef(0);
   const movedRef = useRef(0);
   const widthRef = useRef(0);
@@ -762,7 +780,14 @@ function DraggableCarousel({ images }: { images: string[] }) {
       const dt = (t - last) / 1000;
       last = t;
       if (!pausedRef.current && !draggingRef.current && widthRef.current > 0) {
-        offsetRef.current += speed * dt;
+        // inércia após soltar o dedo
+        if (Math.abs(velocityRef.current) > 2) {
+          offsetRef.current -= velocityRef.current * dt;
+          velocityRef.current *= Math.pow(0.0025, dt);
+        } else {
+          velocityRef.current = 0;
+          offsetRef.current += speed * dt;
+        }
       }
       // wrap to keep offset within [0, width*2]
       if (widthRef.current > 0) {
@@ -783,24 +808,67 @@ function DraggableCarousel({ images }: { images: string[] }) {
 
   const onPointerDown = (e: React.PointerEvent) => {
     draggingRef.current = true;
+    axisRef.current = e.pointerType === "touch" ? "none" : "x";
     dragStartX.current = e.clientX;
+    dragStartY.current = e.clientY;
     dragStartOffset.current = offsetRef.current;
     movedRef.current = 0;
+    velocityRef.current = 0;
+    lastMoveX.current = e.clientX;
+    lastMoveT.current = performance.now();
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!draggingRef.current) return;
     const dx = e.clientX - dragStartX.current;
-    movedRef.current = Math.max(movedRef.current, Math.abs(dx));
-    offsetRef.current = dragStartOffset.current - dx;
-  };
-  const endDrag = (e: React.PointerEvent) => {
-    if (draggingRef.current) {
-      draggingRef.current = false;
-      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
-      if (movedRef.current <= 6 && target?.dataset.src) {
-        openZoom(target.dataset.src);
+    const dy = e.clientY - dragStartY.current;
+
+    // No touch, decide o eixo: se o gesto for vertical, deixa a página rolar
+    if (axisRef.current === "none") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        axisRef.current = "y";
+        draggingRef.current = false;
+        return;
+      }
+      axisRef.current = "x";
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* noop */
       }
     }
+
+    movedRef.current = Math.max(movedRef.current, Math.abs(dx));
+    offsetRef.current = dragStartOffset.current - dx;
+
+    const now = performance.now();
+    const elapsed = now - lastMoveT.current;
+    if (elapsed > 8) {
+      velocityRef.current = ((e.clientX - lastMoveX.current) / elapsed) * 1000;
+      lastMoveX.current = e.clientX;
+      lastMoveT.current = now;
+    }
+  };
+  const endDrag = (e: React.PointerEvent) => {
+    const wasDragging = draggingRef.current;
+    draggingRef.current = false;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      /* noop */
+    }
+    if (!wasDragging) {
+      axisRef.current = "none";
+      return;
+    }
+    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
+    if (movedRef.current <= 8 && target?.dataset.src) {
+      velocityRef.current = 0;
+      openZoom(target.dataset.src);
+    } else {
+      velocityRef.current = Math.max(-2500, Math.min(2500, velocityRef.current));
+    }
+    axisRef.current = "none";
   };
 
   const openZoom = (src: string) => {
@@ -833,12 +901,13 @@ function DraggableCarousel({ images }: { images: string[] }) {
   return (
     <>
       <div
-        className="relative cursor-grab overflow-hidden active:cursor-grabbing select-none"
+        className="relative cursor-grab overflow-hidden select-none active:cursor-grabbing"
+        style={{ touchAction: "pan-y" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onPointerLeave={endDrag}
+        onLostPointerCapture={endDrag}
       >
         <div ref={trackRef} className="flex w-max gap-6 will-change-transform">
           {loop.map((src, i) => (
