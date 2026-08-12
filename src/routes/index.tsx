@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
@@ -150,7 +150,7 @@ function SiteHeader({
 }: {
   brand: string;
   wa: string;
-  progressRef: React.RefObject<HTMLDivElement | null>;
+  progressRef: RefObject<HTMLDivElement | null>;
   hasCarousel: boolean;
 }) {
   const { t, lang, setLang, translating } = useI18n();
@@ -408,11 +408,12 @@ function Index() {
       {/* Gallery */}
       <section
         id="galeria"
-        className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
+        className="section-fade-top gingham container mx-auto scroll-mt-20 rounded-[2rem] px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
       >
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
           <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
+          <div aria-hidden className="stitch-divider mt-6" />
         </div>
 
         {c.gallery.length > 0 && (
@@ -499,6 +500,7 @@ function Index() {
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
             <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
+          <div aria-hidden className="stitch-divider mt-6" />
           </div>
           <DraggableCarousel images={c.carousel} />
         </section>
