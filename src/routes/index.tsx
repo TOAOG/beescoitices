@@ -83,43 +83,6 @@ function WhatsappIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-/** Arabesco decorativo usado como divisor / ornamento de seção. */
-function Arabesque({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={`arabesque ${className}`}
-      viewBox="0 0 560 56"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        {[1, -1].map((s) => (
-          <g key={s} transform={s === 1 ? undefined : "translate(560,0) scale(-1,1)"}>
-            <path d="M40 28h190" opacity=".5" />
-            <path d="M230 28c-26 0-34-19-56-19-15 0-24 11-19 22 4 9 17 11 23 4 5-6 2-15-6-15-5 0-8 4-7 8" />
-            <path d="M230 28c-24 0-33 17-53 17-13 0-21-9-17-18 3-7 13-9 18-3" opacity=".75" />
-            <path d="M232 28c-14-13-30-18-46-16 10 6 18 12 24 20-12 3-24 1-35-5 6 12 17 19 30 19" opacity=".45" />
-            <path d="M40 28c-9 0-14-6-14-12 0-4 3-7 7-7s7 3 7 7-4 7-8 6" opacity=".8" />
-            <path d="M40 28c-9 0-14 6-14 12 0 4 3 7 7 7s7-3 7-7-4-7-8-6" opacity=".8" />
-            <circle cx="17" cy="28" r="2.4" fill="currentColor" stroke="none" opacity=".85" />
-            <circle cx="145" cy="28" r="2" fill="currentColor" stroke="none" opacity=".45" />
-          </g>
-        ))}
-        <path d="M280 8l16 20-16 20-16-20z" opacity=".9" />
-        <path d="M280 2v6M280 48v6" opacity=".45" />
-        <path d="M266 28c-6-7-6-14 0-19M294 28c6-7 6-14 0-19" opacity=".55" />
-      </g>
-      <circle cx="280" cy="28" r="3.4" fill="currentColor" />
-    </svg>
-  );
-}
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -389,7 +352,6 @@ function Index() {
         style={{ background: "var(--gradient-bloom)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
-        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-60" />
         <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 bottom-0 opacity-60" />
         <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
@@ -425,7 +387,6 @@ function Index() {
             <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
               {t(c.heroSubtitle)}
             </p>
-            <Arabesque className="mt-6" />
             <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="secondary" className="gap-2">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -449,7 +410,6 @@ function Index() {
         <div className="mb-12 text-center reveal sm:mb-20">
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
           <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
-          <Arabesque className="mt-5" />
         </div>
 
         {c.gallery.length > 0 && (
@@ -523,7 +483,6 @@ function Index() {
             <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
               {t(c.aboutText)}
             </p>
-            <Arabesque className="mt-8 !mx-0 text-lavender" />
           </div>
         </div>
       </section>
@@ -537,7 +496,6 @@ function Index() {
           <div className="mb-12 text-center reveal sm:mb-16">
             <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
             <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
-            <Arabesque className="mt-5" />
           </div>
           <DraggableCarousel images={c.carousel} />
         </section>
@@ -551,7 +509,6 @@ function Index() {
         >
           <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.contactTitle)}</h2>
           <p className="mt-3 text-secondary/80">{t(c.contactText)}</p>
-          <Arabesque className="mt-5" />
           <Button
             asChild
             size="lg"
@@ -566,8 +523,6 @@ function Index() {
       </section>
 
       <footer className="relative border-t border-border bg-secondary py-10 text-center text-secondary-foreground">
-        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 top-0 opacity-70" />
-        <Arabesque className="mb-6 text-lavender" />
         <p className="text-sm">
           © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
           <a
