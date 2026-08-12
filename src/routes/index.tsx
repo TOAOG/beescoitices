@@ -145,12 +145,12 @@ function useActiveSection(ids: string[]) {
 function SiteHeader({
   brand,
   wa,
-  progress,
+  progressRef,
   hasCarousel,
 }: {
   brand: string;
   wa: string;
-  progress: number;
+  progressRef: React.RefObject<HTMLDivElement | null>;
   hasCarousel: boolean;
 }) {
   const { t, lang, setLang, translating } = useI18n();
@@ -254,8 +254,9 @@ function SiteHeader({
       </div>
 
       <div
-        className="absolute bottom-0 left-0 h-1 bg-accent transition-[width] duration-100 ease-out"
-        style={{ width: `${progress}%` }}
+        ref={progressRef}
+        className="absolute bottom-0 left-0 h-1 w-full origin-left bg-accent will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
     </header>
   );
@@ -266,7 +267,7 @@ function Index() {
   const { t } = useI18n();
   const wa = buildWhatsappUrl(c.whatsappNumber, c.whatsappMessage);
   const [active, setActive] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
   const mainViewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -275,19 +276,22 @@ function Index() {
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    const paint = () => {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, h.scrollTop / total)) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${p})`;
+      }
+    };
     let raf = 0;
     const tick = (t: number) => {
       lenis.raf(t);
+      paint();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const onScroll = () => {
-      const h = document.documentElement;
-      const total = h.scrollHeight - h.clientHeight;
-      setProgress(total > 0 ? (h.scrollTop / total) * 100 : 0);
-    };
-    lenis.on("scroll", onScroll);
-    onScroll();
+    paint();
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
@@ -341,26 +345,25 @@ function Index() {
       <SiteHeader
         brand={c.brand}
         wa={wa}
-        progress={progress}
+        progressRef={progressRef}
         hasCarousel={c.carousel.length > 0}
       />
 
       {/* Hero */}
       <section
         id="top"
-        className="bloom-glow relative scroll-mt-16 overflow-hidden border-b border-border"
-        style={{ background: "var(--gradient-bloom)" }}
+        className="relative scroll-mt-16 overflow-hidden border-b-4 border-secondary"
+        style={{ background: "var(--gradient-honey)" }}
       >
         <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
-        <div aria-hidden className="arabesque-band pointer-events-none absolute inset-x-0 bottom-0 opacity-60" />
         <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
           <div className="reveal in-view flex flex-col items-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-lilac/70 bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-lilac)] sm:text-xs">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full border-2 border-secondary/60 bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-honey)] sm:text-xs">
               {t("🍪 Um mundo de delícias te espera!")}
             </span>
             {c.heroImage && (
               <div
-                className="ornate-circle mb-10 h-40 w-40 border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
+                className="ornate-circle ornate-circle--plain mb-10 h-40 w-40 border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
               >
                 <img
                   src={c.heroImage}
