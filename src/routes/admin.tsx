@@ -72,13 +72,47 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function fileToDataUrl(file: File) {
+function readAsDataUrl(file: Blob) {
   return new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(r.result as string);
     r.onerror = reject;
     r.readAsDataURL(file);
   });
+}
+
+/**
+ * Redimensiona e comprime a imagem no navegador antes de guardar.
+ * Isso reduz o payload em ~10-30x, deixando o "Salvar" muito mais rápido
+ * e evitando erros por conteúdo grande demais.
+ */
+async function fileToDataUrl(file: File, maxSize = 1400): Promise<string> {
+  const original = await readAsDataUrl(file);
+  if (typeof document === "undefined") return original;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = original;
+    });
+    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return original;
+    ctx.drawImage(img, 0, 0, w, h);
+    // PNG transparente mantém alpha em webp; webp é bem menor que png/jpeg.
+    const out = canvas.toDataURL("image/webp", 0.82);
+    return out.startsWith("data:image/webp") && out.length < original.length
+      ? out
+      : original;
+  } catch {
+    return original;
+  }
 }
 
 function AdminEditor({ onLogout }: { onLogout: () => void }) {

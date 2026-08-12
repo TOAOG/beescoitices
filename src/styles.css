@@ -59,6 +59,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
   --color-lavender: var(--lavender);
   --color-lilac: var(--lilac);
   --color-plum: var(--plum);
@@ -66,9 +68,9 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.02 95);
+  --background: oklch(0.965 0.028 88);
   --foreground: oklch(0.18 0.02 80);
-  --card: oklch(1 0 0);
+  --card: oklch(0.99 0.015 90);
   --card-foreground: oklch(0.18 0.02 80);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.02 80);
@@ -76,13 +78,13 @@
   --primary-foreground: oklch(0.15 0.02 80);
   --secondary: oklch(0.18 0.02 80);
   --secondary-foreground: oklch(0.95 0.1 95);
-  --muted: oklch(0.95 0.04 95);
+  --muted: oklch(0.93 0.045 88);
   --muted-foreground: oklch(0.45 0.04 80);
   --accent: oklch(0.78 0.2 80);
   --accent-foreground: oklch(0.15 0.02 80);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.85 0.06 95);
+  --border: oklch(0.8 0.07 76);
   --input: oklch(0.9 0.04 95);
   --ring: oklch(0.78 0.18 90);
   --honey: oklch(0.78 0.2 80);
@@ -474,16 +476,17 @@ html {
 /* Moldura ornamentada: borda dupla + cantos em filigrana */
 .ornate-frame {
   position: relative;
-  border: 3px solid var(--hive);
-  border-radius: 1.5rem;
-  box-shadow: var(--shadow-ornate);
+  border: 4px solid var(--hive);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: var(--shadow-honey);
 }
 .ornate-frame::before {
   content: "";
   position: absolute;
   inset: 8px;
-  border: 1.5px solid color-mix(in oklab, var(--lilac) 75%, transparent);
-  border-radius: calc(1.5rem - 8px);
+  border: 2px dashed color-mix(in oklab, oklch(0.99 0.02 95) 85%, transparent);
+  border-radius: calc(1.25rem - 8px);
   pointer-events: none;
   z-index: 3;
 }
@@ -494,8 +497,8 @@ html {
   border-radius: 2rem;
   pointer-events: none;
   background:
-    radial-gradient(circle at 0% 0%, color-mix(in oklab, var(--lilac) 55%, transparent) 0 9px, transparent 10px),
-    radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--lilac) 55%, transparent) 0 9px, transparent 10px),
+    radial-gradient(circle at 0% 0%, color-mix(in oklab, var(--honey) 60%, transparent) 0 9px, transparent 10px),
+    radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--honey) 60%, transparent) 0 9px, transparent 10px),
     radial-gradient(circle at 0% 100%, color-mix(in oklab, var(--honey) 60%, transparent) 0 9px, transparent 10px),
     radial-gradient(circle at 100% 100%, color-mix(in oklab, var(--honey) 60%, transparent) 0 9px, transparent 10px);
   opacity: 0.85;
@@ -517,30 +520,14 @@ html {
 }
 .ornate-circle::before {
   inset: -10px;
-  border: 2px solid color-mix(in oklab, var(--lilac) 80%, transparent);
+  border: 3px solid var(--hive);
 }
 .ornate-circle::after {
-  inset: -20px;
-  border: 1px dashed color-mix(in oklab, var(--hive) 45%, transparent);
+  inset: -22px;
+  border: 2px dashed color-mix(in oklab, var(--hive) 55%, transparent);
 }
-
-/* Arabesco divisor entre seções */
-.arabesque {
-  display: block;
-  width: min(620px, 88vw);
-  margin-inline: auto;
-  height: 56px;
-  color: color-mix(in oklab, var(--plum) 70%, var(--hive));
-  opacity: 0.8;
-}
-
-/* Faixa de arabesco em fundo (padrão contínuo suave) */
-.arabesque-band {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='44' viewBox='0 0 160 44'><g fill='none' stroke='%237c5aa0' stroke-opacity='0.4' stroke-width='1.2' stroke-linecap='round'><path d='M0 22 C 18 22, 22 6, 38 6 C 50 6, 54 18, 44 22 C 36 25, 30 18, 36 14'/><path d='M80 22 C 62 22, 58 6, 42 6'/><path d='M80 22 C 98 22, 102 6, 118 6 C 130 6, 134 18, 124 22 C 116 25, 110 18, 116 14'/><path d='M160 22 C 142 22, 138 6, 122 6'/><path d='M64 22 l16 -10 16 10 -16 10 z'/><circle cx='80' cy='22' r='2.2' fill='%237c5aa0' stroke='none'/><path d='M0 22 C 18 22, 24 38, 40 38 C 52 38, 56 28, 48 24' stroke-opacity='0.25'/><path d='M160 22 C 142 22, 136 38, 120 38 C 108 38, 104 28, 112 24' stroke-opacity='0.25'/></g></svg>");
-  background-repeat: repeat-x;
-  background-position: center;
-  height: 44px;
-}
+.ornate-circle--plain::before { border-color: var(--hive); }
+.ornate-circle--plain::after { border-color: color-mix(in oklab, var(--hive) 45%, transparent); }
 
 /* Brilho lilás pastel de fundo */
 .bloom-glow::after {
@@ -552,4 +539,40 @@ html {
     radial-gradient(60% 50% at 12% 10%, color-mix(in oklab, var(--lilac) 40%, transparent), transparent 70%),
     radial-gradient(50% 45% at 88% 85%, color-mix(in oklab, var(--lavender) 55%, transparent), transparent 70%);
   opacity: 0.7;
+}
+
+
+/* =========================================================================
+ * Identidade "casa de vó" — toalha xadrez, costura e madeira
+ * ========================================================================= */
+.gingham {
+  background-image:
+    linear-gradient(0deg, color-mix(in oklab, var(--honey) 22%, transparent) 50%, transparent 50%),
+    linear-gradient(90deg, color-mix(in oklab, var(--honey) 22%, transparent) 50%, transparent 50%);
+  background-size: 28px 28px, 28px 28px;
+}
+
+.stitch-divider {
+  height: 0;
+  border-top: 3px dashed color-mix(in oklab, var(--hive) 35%, transparent);
+  width: min(560px, 84vw);
+  margin-inline: auto;
+}
+
+.paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(color-mix(in oklab, var(--hive) 22%, transparent) 0.8px, transparent 0.9px);
+  background-size: 7px 7px;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+body {
+  font-family: var(--font-sans);
 }
