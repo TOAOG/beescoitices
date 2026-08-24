@@ -821,24 +821,27 @@ function DraggableCarousel({ images }: { images: string[] }) {
       axisRef.current = "none";
       return;
     }
+    const isTouch = e.pointerType === "touch";
     const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
-    if (movedRef.current <= 8 && target?.dataset.src) {
+    if (movedRef.current <= (isTouch ? 12 : 8) && target?.dataset.src) {
       velocityRef.current = 0;
-      openZoom(target.dataset.src);
+      openZoom(target.dataset.src, isTouch);
     } else {
       velocityRef.current = Math.max(-2500, Math.min(2500, velocityRef.current));
     }
     axisRef.current = "none";
   };
 
-  const openZoom = (src: string) => {
+  const openZoom = (src: string, isTouch = false) => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     setClosing(false);
     setZoomed(src);
     pausedRef.current = true;
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-    zoomTimer.current = window.setTimeout(closeZoom, 3000);
+    // No mobile a imagem fica aberta até o usuário fechar; no desktop fecha sozinha.
+    if (!isTouch) zoomTimer.current = window.setTimeout(closeZoom, 3000);
   };
+
 
   function closeZoom() {
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
