@@ -896,22 +896,36 @@ function DraggableCarousel({ images }: { images: string[] }) {
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/70 p-4 sm:p-8 ${
+            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-8 ${
               closing ? "zoom-overlay-out" : "zoom-overlay-in"
             }`}
+            style={{ touchAction: "none" }}
             onClick={closeZoom}
           >
+            <button
+              type="button"
+              aria-label="Fechar imagem"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                closeZoom();
+              }}
+              className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-secondary bg-primary text-xl font-bold text-secondary shadow-lg"
+            >
+              ×
+            </button>
             <img
               src={zoomed}
               alt=""
-              className={`max-h-[90vh] max-w-[92vw] rounded-3xl border-4 border-secondary object-contain ${
+              className={`max-h-[82svh] w-auto max-w-[94vw] rounded-2xl border-4 border-secondary object-contain sm:max-h-[90vh] sm:rounded-3xl ${
                 closing ? "zoom-img-out" : "zoom-img-in"
               }`}
               style={{ boxShadow: "var(--shadow-honey)" }}
+              onClick={(ev) => ev.stopPropagation()}
             />
           </div>,
           document.body,
         )}
+
     </>
   );
 }
