@@ -821,24 +821,27 @@ function DraggableCarousel({ images }: { images: string[] }) {
       axisRef.current = "none";
       return;
     }
+    const isTouch = e.pointerType === "touch";
     const target = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-src]");
-    if (movedRef.current <= 8 && target?.dataset.src) {
+    if (movedRef.current <= (isTouch ? 12 : 8) && target?.dataset.src) {
       velocityRef.current = 0;
-      openZoom(target.dataset.src);
+      openZoom(target.dataset.src, isTouch);
     } else {
       velocityRef.current = Math.max(-2500, Math.min(2500, velocityRef.current));
     }
     axisRef.current = "none";
   };
 
-  const openZoom = (src: string) => {
+  const openZoom = (src: string, isTouch = false) => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     setClosing(false);
     setZoomed(src);
     pausedRef.current = true;
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
-    zoomTimer.current = window.setTimeout(closeZoom, 3000);
+    // No mobile a imagem fica aberta até o usuário fechar; no desktop fecha sozinha.
+    if (!isTouch) zoomTimer.current = window.setTimeout(closeZoom, 3000);
   };
+
 
   function closeZoom() {
     if (zoomTimer.current) window.clearTimeout(zoomTimer.current);
@@ -893,22 +896,36 @@ function DraggableCarousel({ images }: { images: string[] }) {
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/70 p-4 sm:p-8 ${
+            className={`fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-8 ${
               closing ? "zoom-overlay-out" : "zoom-overlay-in"
             }`}
+            style={{ touchAction: "none" }}
             onClick={closeZoom}
           >
+            <button
+              type="button"
+              aria-label="Fechar imagem"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                closeZoom();
+              }}
+              className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-secondary bg-primary text-xl font-bold text-secondary shadow-lg"
+            >
+              ×
+            </button>
             <img
               src={zoomed}
               alt=""
-              className={`max-h-[90vh] max-w-[92vw] rounded-3xl border-4 border-secondary object-contain ${
+              className={`max-h-[82svh] w-auto max-w-[94vw] rounded-2xl border-4 border-secondary object-contain sm:max-h-[90vh] sm:rounded-3xl ${
                 closing ? "zoom-img-out" : "zoom-img-in"
               }`}
               style={{ boxShadow: "var(--shadow-honey)" }}
+              onClick={(ev) => ev.stopPropagation()}
             />
           </div>,
           document.body,
         )}
+
     </>
   );
 }
