@@ -1,0 +1,17 @@
+{
+  "name": "Beescoitices — Doces e Salgados",
+  "short_name": "Beescoitices",
+  "description": "Doces e salgados artesanais feitos com carinho. Faça seu pedido pelo WhatsApp.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFC91F",
+  "theme_color": "#FFC91F",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
