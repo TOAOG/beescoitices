@@ -97,6 +97,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/png", href: "/favicon.png?v=2" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
+      // iOS splash screens (apple-touch-startup-image)
+      ...[
+        { w: 1290, h: 2796, dw: 430, dh: 932, r: 3 },
+        { w: 1179, h: 2556, dw: 393, dh: 852, r: 3 },
+        { w: 1284, h: 2778, dw: 428, dh: 926, r: 3 },
+        { w: 1170, h: 2532, dw: 390, dh: 844, r: 3 },
+        { w: 1125, h: 2436, dw: 375, dh: 812, r: 3 },
+        { w: 1242, h: 2688, dw: 414, dh: 896, r: 3 },
+        { w: 828, h: 1792, dw: 414, dh: 896, r: 2 },
+        { w: 750, h: 1334, dw: 375, dh: 667, r: 2 },
+        { w: 1620, h: 2160, dw: 810, dh: 1080, r: 2 },
+        { w: 1536, h: 2048, dw: 768, dh: 1024, r: 2 },
+        { w: 1668, h: 2224, dw: 834, dh: 1112, r: 2 },
+        { w: 2048, h: 2732, dw: 1024, dh: 1366, r: 2 },
+      ].map(({ w, h, dw, dh, r }) => ({
+        rel: "apple-touch-startup-image",
+        href: `/splash/splash-${w}x${h}.png`,
+        media: `(device-width: ${dw}px) and (device-height: ${dh}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`,
+      })),
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Nunito:wght@400;600;700&display=swap",
