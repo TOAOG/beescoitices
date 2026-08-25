@@ -506,51 +506,134 @@ function Index() {
         </section>
       )}
 
-      {/* Contact */}
-      <section id="contato" className="section-fade-top container mx-auto scroll-mt-20 px-4 py-24 sm:py-40 md:py-[22rem] reveal-zoom">
-        <div
-          className="ornate-frame reveal mx-auto max-w-2xl p-6 text-center sm:p-8 md:p-12"
-          style={{ background: "var(--gradient-lilac)" }}
-        >
-          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.contactTitle)}</h2>
-          <p className="mt-3 text-secondary/80">{t(c.contactText)}</p>
-          <Button
-            asChild
-            size="lg"
-            className="mt-8 h-14 gap-2 px-8 text-lg font-bold"
-          >
-            <a href={wa} target="_blank" rel="noopener noreferrer">
-              <WhatsappIcon className="h-6 w-6" />
-              {t("Chamar no WhatsApp")}
-            </a>
-          </Button>
+      {/* Contact — seção independente */}
+      <section
+        id="contato"
+        className="section-fade-top relative scroll-mt-20 overflow-hidden border-y border-border py-28 sm:py-40 md:py-56 reveal-zoom"
+        style={{ background: "var(--gradient-honey)" }}
+      >
+        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-40" />
+        <div className="container relative mx-auto max-w-4xl px-4 text-center">
+          <p className="reveal inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-background/70 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-secondary sm:text-sm">
+            🍯 {t("Pedidos abertos")}
+          </p>
+          <h2 className="reveal mt-6 text-3xl font-extrabold leading-tight text-secondary sm:text-5xl md:text-6xl">
+            {t(c.contactTitle)}
+          </h2>
+          <p className="reveal mx-auto mt-5 max-w-2xl text-base leading-relaxed text-secondary/80 sm:text-xl">
+            {t(c.contactText)}
+          </p>
+          <div aria-hidden className="stitch-divider mx-auto mt-10 max-w-sm" />
+
+          <div className="reveal mt-10 flex flex-col items-center gap-4">
+            <Button
+              asChild
+              size="lg"
+              className="h-16 w-full max-w-sm gap-3 rounded-full px-10 text-lg font-extrabold shadow-lg transition-transform hover:scale-[1.03] sm:w-auto sm:text-xl"
+            >
+              <a href={wa} target="_blank" rel="noopener noreferrer">
+                <WhatsappIcon className="h-7 w-7" />
+                {t("Chamar no WhatsApp")}
+              </a>
+            </Button>
+            <p className="text-xs text-secondary/70 sm:text-sm">
+              {t("Resposta rapidinho • Encomendas para festas e presentes")}
+            </p>
+          </div>
+
+          <div className="reveal mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
+            {[
+              { icon: "🎂", title: "Feito na hora", text: "Receitas caseiras, sem pressa." },
+              { icon: "🛵", title: "Combinamos a entrega", text: "Retirada ou entrega no bairro." },
+              { icon: "💛", title: "Do jeitinho da vó", text: "Carinho em cada mordida." },
+            ].map((f) => (
+              <div
+                key={f.title}
+                className="rounded-2xl border border-secondary/20 bg-background/70 p-5 text-center backdrop-blur-sm"
+              >
+                <div className="text-2xl">{f.icon}</div>
+                <h3 className="mt-2 font-extrabold text-secondary">{t(f.title)}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t(f.text)}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <footer className="relative border-t border-border bg-secondary py-10 text-center text-secondary-foreground">
-        <p className="text-sm">
-          © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
-          <a
-            href="https://melpoletini.lovable.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold underline hover:text-accent"
-          >
-            Mel Thayanne Poletini de Paula
-          </a>
-          !
-        </p>
-        <p className="mt-1 text-sm">
-          {t("Desenvolvido com ❤ e 🍯 por")}{" "}
-          <a
-            href="https://toaogigio.lovable.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold underline hover:text-accent"
-          >
-            Giovanni Oliveira
-          </a>
-        </p>
+      <footer className="relative border-t border-border bg-secondary pt-14 pb-10 text-secondary-foreground">
+        <div className="container mx-auto grid gap-10 px-4 sm:grid-cols-2 md:grid-cols-3">
+          <div>
+            <p className="text-2xl font-extrabold">
+              <span className="text-primary">Bee</span>scoitices
+            </p>
+            <p className="mt-3 max-w-xs text-sm text-secondary-foreground/70">
+              {t("Doces e salgados artesanais, feitos com carinho de casa de vó.")}
+            </p>
+          </div>
+
+          <nav aria-label={t("Navegação do rodapé")}>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-primary">
+              {t("Navegue")}
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              {[
+                { href: "#top", label: "Início" },
+                { href: "#galeria", label: "Cardápio" },
+                { href: "#sobre", label: "Quem somos?" },
+                { href: "#delicias", label: "Mais delícias" },
+                { href: "#contato", label: "Contato" },
+              ].map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="text-secondary-foreground/80 hover:text-primary">
+                    {t(l.label)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-primary">
+              {t("Fale com a gente")}
+            </h3>
+            <Button
+              asChild
+              size="lg"
+              className="mt-4 h-12 gap-2 rounded-full px-6 font-bold"
+            >
+              <a href={wa} target="_blank" rel="noopener noreferrer">
+                <WhatsappIcon className="h-5 w-5" />
+                {t("WhatsApp")}
+              </a>
+            </Button>
+          </div>
+        </div>
+
+        <div className="container mx-auto mt-12 border-t border-secondary-foreground/15 px-4 pt-6 text-center">
+          <p className="text-sm">
+            © {new Date().getFullYear()} {c.brand}, {t("idealizado por")}{" "}
+            <a
+              href="https://melpoletini.lovable.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline hover:text-primary"
+            >
+              Mel Thayanne Poletini de Paula
+            </a>
+            !
+          </p>
+          <p className="mt-1 text-sm">
+            {t("Desenvolvido com ❤ e 🍯 por")}{" "}
+            <a
+              href="https://toaogigio.lovable.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline hover:text-primary"
+            >
+              Giovanni Oliveira
+            </a>
+          </p>
+        </div>
       </footer>
       </div>
     </div>
