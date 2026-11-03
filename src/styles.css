@@ -576,3 +576,193 @@ h1, h2, h3, .font-display {
 body {
   font-family: var(--font-sans);
 }
+
+
+/* =========================================================================
+   BEESCOITICES — CASA ILUSTRADA
+   Narrativa espacial com rolagem nativa e navegação livre.
+   ========================================================================= */
+:root {
+  --house-ink: #493022;
+  --house-wood: #805238;
+  --house-honey: #d99a35;
+  --house-butter: #f5d98f;
+  --house-paper: #fff5df;
+  --house-cream: #f8ebd0;
+  --house-sage: #74845b;
+  --house-rose: #c77e69;
+  --house-line: rgba(83, 53, 34, .22);
+}
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+body.house-experience-active { background: var(--house-paper); color: var(--house-ink); }
+.house-experience {
+  --house-display: Georgia, "Times New Roman", serif;
+  position: relative;
+  overflow: clip;
+  color: var(--house-ink);
+  background: var(--house-paper);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.house-experience button, .house-experience a { -webkit-tap-highlight-color: transparent; }
+.house-header {
+  position: fixed; z-index: 80; inset: 0 0 auto;
+  min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .65rem clamp(1rem, 4vw, 4rem);
+  background: rgba(255, 248, 231, .92); border-bottom: 1px solid var(--house-line);
+  backdrop-filter: blur(14px);
+}
+.house-brand { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .5rem; color: var(--house-ink); text-decoration: none; font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.house-brand-bee { grid-row: span 2; font-size: 2rem; }
+.house-brand small { grid-column: 2; margin-top: .25rem; font: italic .65rem/1.1 Georgia, serif; opacity: .7; }
+.house-nav { display: flex; align-items: center; gap: clamp(.35rem, 1.5vw, 1.4rem); }
+.house-nav button:not(.house-nav-order) { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .2rem; border: 0; background: transparent; color: var(--house-ink); font: 600 .82rem Georgia, serif; cursor: pointer; opacity: .72; }
+.house-nav button span { color: var(--house-honey); font: 700 .62rem Arial, sans-serif; }
+.house-nav button.is-active { opacity: 1; box-shadow: inset 0 -2px var(--house-honey); }
+.house-nav-order { border-radius: 999px !important; background: var(--house-ink) !important; color: var(--house-paper) !important; }
+.house-menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--house-line); border-radius: 50%; background: transparent; }
+.house-menu-toggle span { display: block; width: 17px; height: 1px; margin: 5px auto; background: var(--house-ink); }
+.house-progress { position: fixed; z-index: 81; inset: 75px 0 auto; height: 3px; background: rgba(73,48,34,.08); }
+.house-progress span { display: block; height: 100%; background: var(--house-honey); transition: width .45s ease; }
+.house-scene { position: relative; min-height: 100svh; padding: clamp(7rem, 11vw, 10rem) clamp(1.2rem, 7vw, 7rem); scroll-margin-top: 4rem; }
+.house-entry { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(400px, 1.1fr); align-items: center; gap: clamp(1.5rem, 5vw, 5rem); min-height: 100svh; padding-top: 9rem; background: radial-gradient(ellipse at 75% 45%, #f3d99e 0, transparent 43%), var(--house-paper); }
+.house-entry::before, .house-entry::after { position: absolute; content: ""; pointer-events: none; }
+.house-entry::before { inset: 6.5rem 2rem 2rem; border: 1px solid rgba(128,82,56,.16); border-radius: 48% 48% 1.5rem 1.5rem; }
+.house-entry::after { width: 14rem; height: 14rem; right: 5%; top: 17%; border: 1px dashed rgba(128,82,56,.25); border-radius: 50%; }
+.house-entry-copy { position: relative; z-index: 2; max-width: 38rem; }
+.house-eyebrow { margin: 0 0 1rem; color: var(--house-wood); font: 700 .72rem/1.3 Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.house-eyebrow span { color: var(--house-honey); }
+.house-entry h1 { margin: 0; font: 700 clamp(3.8rem, 9vw, 8.5rem)/.84 Georgia, serif; letter-spacing: -.075em; color: var(--house-ink); overflow-wrap: anywhere; }
+.house-entry h1 span { color: var(--house-honey); }
+.house-lead { max-width: 34rem; margin: 2rem 0 0; font: 1.12rem/1.75 Georgia, serif; color: #72533d; }
+.house-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; margin-top: 2rem; }
+.house-actions > a, .house-actions button, .house-notebook-card a { border-radius: 999px; }
+.house-text-link { padding: .5rem 0; border: 0; border-bottom: 1px solid var(--house-honey); background: transparent; color: var(--house-ink); font: italic 1rem Georgia, serif; cursor: pointer; }
+.house-text-link span { color: var(--house-honey); padding-left: .35rem; }
+.house-handnote { margin-top: 2rem; color: var(--house-wood); font: italic 1.05rem "Segoe Print", cursive; transform: rotate(-3deg); }
+.house-entry-art { position: relative; z-index: 1; min-height: 28rem; display: grid; place-items: center; }
+.house-mark { position: relative; z-index: 1; width: min(100%, 720px); filter: drop-shadow(0 18px 18px rgba(73,48,34,.12)); }
+.house-sunburst { position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(217,154,53,.13) 0 8deg, transparent 8deg 16deg); mask: radial-gradient(circle, transparent 40%, #000 41% 70%, transparent 71%); }
+.house-entry-photo { position: absolute; z-index: 2; right: 2%; bottom: 2%; width: clamp(6rem, 14vw, 12rem); aspect-ratio: 1; object-fit: cover; border: 8px solid var(--house-paper); border-radius: 50%; box-shadow: 0 8px 24px rgba(73,48,34,.2); transform: rotate(7deg); }
+.house-sticker { position: absolute; z-index: 3; padding: .7rem 1rem; border: 1px solid var(--house-wood); background: var(--house-butter); color: var(--house-ink); box-shadow: 3px 4px 0 rgba(73,48,34,.14); font: italic .85rem Georgia, serif; }
+.house-sticker--one { left: 4%; top: 17%; transform: rotate(-8deg); }
+.house-sticker--two { right: 1%; top: 20%; transform: rotate(7deg); }
+.house-bee { position: absolute; z-index: 4; left: 13%; bottom: 16%; display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; animation: houseBeeFloat 4s ease-in-out infinite; }
+.house-bee-body { font-size: 2.8rem; filter: drop-shadow(0 4px 2px rgba(73,48,34,.2)); }
+.house-bee-wing { position: absolute; top: .4rem; width: 1rem; height: 1.3rem; border: 1px solid rgba(73,48,34,.25); border-radius: 70% 70% 40% 40%; background: rgba(255,255,255,.72); animation: houseWing .18s ease-in-out infinite alternate; }
+.house-bee-wing--left { left: .7rem; transform: rotate(-35deg); }
+.house-bee-wing--right { right: .7rem; transform: rotate(35deg); }
+.house-scroll-cue { position: absolute; bottom: 2rem; left: 50%; display: flex; flex-direction: column; gap: .5rem; align-items: center; border: 0; background: none; color: var(--house-wood); font: italic .85rem Georgia, serif; transform: translateX(-50%); cursor: pointer; }
+.house-scroll-cue span { font: 1.5rem Arial, sans-serif; animation: houseNudge 1.5s ease-in-out infinite; }
+.house-section-number { position: absolute; top: 6.5rem; left: clamp(1.2rem, 7vw, 7rem); color: var(--house-wood); font: 700 .65rem Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; opacity: .65; }
+.house-kitchen { display: grid; align-items: center; background: #e9d7b7; background-image: radial-gradient(#9d704b 0.6px, transparent .6px); background-size: 9px 9px; }
+.house-kitchen-layout { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 7vw, 7rem); align-items: center; max-width: 1120px; margin: auto; }
+.house-kitchen-art { position: relative; min-height: 30rem; border: 1.5rem solid #8a5b3d; border-bottom-width: 2.5rem; border-radius: 1rem 1rem .3rem .3rem; background: linear-gradient(180deg,#f7e7c7 0 67%,#b27a4d 67%); box-shadow: inset 0 0 0 5px #e7bd7e, 12px 16px 0 rgba(73,48,34,.12); }
+.house-kitchen-art::before { content: ""; position: absolute; inset: 1rem; border: 2px dashed rgba(73,48,34,.24); }
+.house-kitchen-shelf { position: absolute; inset: 20% 8% auto; display: flex; justify-content: space-around; border-bottom: 9px solid #805238; color: #71845a; font-size: 3rem; }
+.house-recipe-card { position: absolute; top: 34%; left: 13%; display: grid; gap: .65rem; padding: 1.4rem; background: #fff6e4; box-shadow: 4px 7px 0 rgba(73,48,34,.16); transform: rotate(-5deg); }
+.house-recipe-card span, .house-recipe-card small { font: italic .75rem Georgia,serif; color: #8a5b3d; }
+.house-recipe-card strong { font: 700 1.8rem/1.05 Georgia,serif; }
+.house-honey-pot { position: absolute; right: 12%; bottom: 7%; font-size: 5rem; filter: drop-shadow(0 8px 4px rgba(73,48,34,.2)); }
+.house-flower-pot { position: absolute; right: 8%; top: 8%; font-size: 3rem; }
+.house-prose { max-width: 34rem; }
+.house-prose h2, .house-scene-heading h2, .house-pantry-heading h2, .house-notebook-card h2 { margin: 0; color: var(--house-ink); font: 700 clamp(2.5rem, 5vw, 5rem)/.98 Georgia,serif; letter-spacing: -.055em; }
+.house-prose > p:not(.house-eyebrow) { margin: 1.5rem 0; color: #70533e; font: 1.08rem/1.8 Georgia,serif; white-space: pre-line; }
+.house-about-photo { width: 9rem; height: 9rem; margin: 1.5rem 0; object-fit: cover; border: 6px solid #fff6e4; border-radius: 50%; box-shadow: 0 8px 22px rgba(73,48,34,.16); }
+.house-table { background: #fff8e9; background-image: linear-gradient(rgba(217,154,53,.07) 1px, transparent 1px),linear-gradient(90deg,rgba(217,154,53,.07) 1px,transparent 1px); background-size: 26px 26px; }
+.house-scene-heading, .house-pantry-heading { max-width: 48rem; margin: 0 auto 3rem; text-align: center; }
+.house-scene-heading > p:last-child, .house-pantry-heading > p:last-child { color: #856449; font: italic 1.05rem Georgia,serif; }
+.house-product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1rem,3vw,2.5rem); max-width: 1200px; margin: auto; }
+.house-product-card { display: block; padding: 0; border: 0; background: transparent; color: var(--house-ink); text-align: left; cursor: pointer; }
+.house-product-image { position: relative; display: block; overflow: hidden; aspect-ratio: 4/4.7; border: 8px solid #fffdf6; outline: 1px solid var(--house-line); background: #ead5ad; box-shadow: 0 12px 25px rgba(73,48,34,.12); transform: rotate(var(--tilt, -1deg)); transition: transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s; }
+.house-product-card:nth-child(3n+2) .house-product-image { --tilt: 1.4deg; }
+.house-product-card:nth-child(3n) .house-product-image { --tilt: -.6deg; }
+.house-product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s; }
+.house-product-image i { position: absolute; right: .8rem; bottom: .8rem; padding: .5rem .7rem; background: var(--house-paper); color: var(--house-ink); font: italic .72rem Georgia,serif; opacity: 0; transition: opacity .3s; }
+.house-product-card:hover .house-product-image, .house-product-card.is-selected .house-product-image { transform: rotate(0) translateY(-6px); box-shadow: 0 20px 35px rgba(73,48,34,.2); }
+.house-product-card:hover .house-product-image img { transform: scale(1.05); }
+.house-product-card:hover .house-product-image i, .house-product-card.is-selected .house-product-image i { opacity: 1; }
+.house-product-caption { display: grid; gap: .4rem; padding: 1rem .4rem; }
+.house-product-caption small { color: #9a714c; font: 700 .6rem Arial,sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.house-product-caption strong { font: 700 1.45rem Georgia,serif; }
+.house-product-caption > span { color: #80634a; font: .9rem/1.5 Georgia,serif; }
+.house-empty-note { max-width: 38rem; margin: auto; padding: 3rem; border: 1px dashed var(--house-line); border-radius: 50%; color: #80634a; text-align: center; font-style: italic; }
+.house-pantry { background: #d6c5a4; background-image: radial-gradient(rgba(73,48,34,.13) .7px,transparent .7px); background-size: 7px 7px; }
+.house-pantry-gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.2rem; max-width: 1200px; margin: auto; }
+.house-pantry-gallery figure { margin: 0; padding: .6rem .6rem 1rem; background: #fff8e8; box-shadow: 0 10px 24px rgba(73,48,34,.13); transform: rotate(var(--tilt,-2deg)); }
+.house-pantry-gallery figure:nth-child(even) { --tilt: 2deg; }
+.house-pantry-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.house-pantry-gallery figcaption { padding-top: .7rem; text-align: center; font: italic .85rem Georgia,serif; }
+.house-pantry-gallery figcaption span { color: var(--house-honey); }
+.house-pantry-note { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 3rem auto 0; text-align: left; color: var(--house-ink); font: italic 1.05rem/1.5 Georgia,serif; }
+.house-pantry-note > span { font-size: 3rem; }
+.house-notebook { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 90svh; background: #f4e3c3; background-image: repeating-linear-gradient(0deg,transparent 0 39px,rgba(128,82,56,.13) 40px); }
+.house-notebook-card { position: relative; width: min(100%, 660px); padding: clamp(2rem,6vw,5rem); border: 1px solid rgba(128,82,56,.25); background: #fff8e8; box-shadow: 12px 15px 0 rgba(128,82,56,.12); text-align: center; transform: rotate(-1deg); }
+.house-notebook-card::before { content: ""; position: absolute; inset: .8rem; border: 1px dashed rgba(128,82,56,.28); pointer-events: none; }
+.house-notebook-stamp { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin: 0 auto 1.5rem; border: 2px solid var(--house-honey); border-radius: 50%; color: var(--house-wood); font: 700 2rem Georgia,serif; }
+.house-notebook-card > p:not(.house-eyebrow) { max-width: 28rem; margin: 1.5rem auto; color: #80634a; font: 1.05rem/1.7 Georgia,serif; }
+.house-notebook-card small { display: block; margin-top: 1.3rem; color: #947657; font: italic .8rem Georgia,serif; }
+.house-footer { display: flex; justify-content: space-between; gap: 1rem; width: 100%; max-width: 1100px; margin: 5rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--house-line); color: #80634a; font: .72rem Arial,sans-serif; }
+.house-floating-order { position: fixed; z-index: 70; right: 1.2rem; bottom: 1.2rem; display: flex; align-items: center; gap: .5rem; padding: .85rem 1.1rem; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: var(--house-ink); color: white; box-shadow: 0 8px 25px rgba(73,48,34,.25); text-decoration: none; font: 700 .82rem Arial,sans-serif; }
+.house-side-index { position: fixed; z-index: 60; top: 50%; right: 1rem; display: grid; gap: .55rem; transform: translateY(-50%); }
+.house-side-index button { width: 8px; height: 8px; padding: 0; border: 1px solid var(--house-wood); border-radius: 50%; background: var(--house-paper); cursor: pointer; transition: transform .2s,background .2s; }
+.house-side-index button[aria-current="step"] { background: var(--house-honey); transform: scale(1.6); }
+@keyframes houseBeeFloat { 0%,100% { transform: translate(0,0) rotate(-5deg); } 50% { transform: translate(14px,-18px) rotate(8deg); } }
+@keyframes houseWing { from { transform: rotate(-28deg) scaleY(.8); } to { transform: rotate(28deg) scaleY(1.05); } }
+@keyframes houseNudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+@media (max-width: 900px) {
+  .house-header { min-height: 66px; }
+  .house-progress { top: 65px; }
+  .house-menu-toggle { display: block; }
+  .house-nav { position: absolute; top: 65px; right: 0; left: 0; display: none; align-items: stretch; padding: 1rem 1.2rem 1.4rem; border-bottom: 1px solid var(--house-line); background: var(--house-paper); box-shadow: 0 15px 20px rgba(73,48,34,.1); }
+  .house-nav.is-open { display: flex; flex-direction: column; }
+  .house-nav button:not(.house-nav-order) { padding: .8rem .4rem; }
+  .house-nav-order { justify-content: center; margin-top: .5rem; }
+  .house-entry { grid-template-columns: 1fr; gap: 0; padding-top: 8rem; padding-bottom: 6rem; }
+  .house-entry-copy { text-align: center; margin: auto; }
+  .house-entry h1 { font-size: clamp(3.5rem, 15vw, 7rem); }
+  .house-lead { margin-inline: auto; }
+  .house-actions { justify-content: center; }
+  .house-entry-art { min-height: 22rem; }
+  .house-kitchen-layout { grid-template-columns: 1fr; max-width: 650px; }
+  .house-kitchen-art { min-height: 25rem; }
+  .house-prose { margin: auto; }
+  .house-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .house-pantry-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
+  .house-brand { font-size: 1.1rem; }
+  .house-brand-bee { font-size: 1.65rem; }
+  .house-scene { padding: 7.5rem 1.1rem 5rem; }
+  .house-entry { min-height: auto; padding-top: 8.5rem; padding-bottom: 6rem; }
+  .house-entry::before { inset: 6rem .5rem 1rem; }
+  .house-entry h1 { font-size: clamp(3.1rem, 16vw, 5rem); }
+  .house-lead { font-size: 1rem; }
+  .house-entry-art { min-height: 17rem; margin-top: 1rem; }
+  .house-sticker { padding: .5rem .65rem; font-size: .7rem; }
+  .house-bee { left: 5%; bottom: 7%; }
+  .house-entry-photo { width: 6rem; }
+  .house-section-number { top: 5.5rem; left: 1.2rem; font-size: .56rem; }
+  .house-kitchen-art { min-height: 19rem; border-width: .8rem; border-bottom-width: 1.6rem; }
+  .house-recipe-card { padding: .9rem; }
+  .house-recipe-card strong { font-size: 1.35rem; }
+  .house-honey-pot { font-size: 3.5rem; }
+  .house-product-grid { gap: .8rem; }
+  .house-product-image { border-width: 5px; }
+  .house-product-caption strong { font-size: 1.15rem; }
+  .house-product-caption > span { font-size: .8rem; }
+  .house-pantry-gallery { gap: .7rem; }
+  .house-pantry-gallery figure { padding: .4rem .4rem .7rem; }
+  .house-side-index { right: .45rem; gap: .45rem; }
+  .house-side-index button { width: 6px; height: 6px; }
+  .house-floating-order { right: .7rem; bottom: .7rem; padding: .75rem .9rem; }
+  .house-footer { flex-direction: column; align-items: center; text-align: center; }
+  .house-notebook-card { padding: 2rem 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-experience *, .house-experience *::before, .house-experience *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
