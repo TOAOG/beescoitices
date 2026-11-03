@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import { CinematicIntro } from "@/components/CinematicIntro";
 import { IllustratedHouseExperience } from "@/components/IllustratedHouseExperience";
 import { I18nProvider, useI18n } from "@/lib/i18n";
