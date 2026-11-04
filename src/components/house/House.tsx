@@ -1,0 +1,1095 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import type { SiteContent } from "@/lib/site-content";
+import { smoothScrollTo } from "@/lib/scroll";
+import { BeeSprite } from "./BeeSprite";
+import porchImg from "@/assets/house/porch.webp";
+import porchSm from "@/assets/house/porch-sm.webp";
+import kitchenImg from "@/assets/house/kitchen.webp";
+import kitchenSm from "@/assets/house/kitchen-sm.webp";
+import tableImg from "@/assets/house/table.webp";
+import tableSm from "@/assets/house/table-sm.webp";
+import pantryImg from "@/assets/house/pantry.webp";
+import pantrySm from "@/assets/house/pantry-sm.webp";
+
+type T = (s: string) => string;
+
+export const ROOMS = [
+  { id: "top", label: "Varanda", icon: "🏡" },
+  { id: "sobre", label: "Cozinha", icon: "🥣" },
+  { id: "galeria", label: "Mesa", icon: "🍽️" },
+  { id: "delicias", label: "Despensa", icon: "🫙" },
+  { id: "contato", label: "Caderno", icon: "📒" },
+] as const;
+
+const BUBBLES = [
+  "Oi! Eu sou a Bee. Vem, a porta tá aberta! 🍯",
+  "Psiu… o caderno de receitas guarda a nossa história.",
+  "Toque num prato pra ver a ficha!",
+  "Abra os potes da despensa!",
+  "Bateu vontade? Manda um zap pra gente!",
+];
+
+// Hotspot coordinates, in % of the 3:2 illustration.
+const PLATES = [
+  [50, 21.5], [34.3, 46.5], [66.2, 46.5], [22.2, 72], [50, 72.5], [78.3, 71.5],
+] as const;
+const CUBBIES = [
+  [46.8, 13.5], [66.8, 18], [86.4, 13.5], [54.7, 40], [70, 45], [87, 40],
+] as const;
+// Door of the porch (left, top, width, height in %).
+const DOOR = { l: 31.2, t: 9.2, w: 37.2, h: 58 };
+
+const SEG_VH = 1.5; // scroll length per room, in viewport heights
+const N = ROOMS.length - 1;
+
+const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const smooth = (x: number) => x * x * (3 - 2 * x);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// Bee guide keyframes at r = k/2: [x%, y%, scale]
+const BEE_KEYS: [number, number, number][] = [
+  [64, 26, 1],
+  [50, 36, 0.5],
+  [72, 56, 1.05],
+  [46, 82, 1.5],
+  [58, 12, 0.9],
+  [90, 44, 1.25],
+  [34, 24, 1],
+  [60, 74, 1.4],
+  [84, 20, 1.1],
+];
+
+type Props = {
+  c: SiteContent;
+  t: T;
+  wa: string;
+  whatsappIcon: (cls?: string) => ReactNode;
+  renderCarousel: (images: string[]) => ReactNode;
+};
+
+function useHouseMode() {
+  const [mode, setMode] = useState<"stacked" | "stage">("stacked");
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const upd = () => setMode(mq.matches ? "stage" : "stacked");
+    upd();
+    mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
+  return mode;
+}
+
+export function House(props: Props) {
+  const mode = useHouseMode();
+  const [active, setActive] = useState(0);
+  const [product, setProduct] = useState<number | null>(null);
+  const [jar, setJar] = useState<number | null>(null);
+  const [recipeOpen, setRecipeOpen] = useState(false);
+  const goToRef = useRef<(i: number) => void>(() => {});
+
+  const goTo = useCallback((i: number) => goToRef.current(i), []);
+  const dialogs = {
+    openProduct: setProduct,
+    openJar: setJar,
+    openRecipe: () => setRecipeOpen(true),
+  };
+
+  return (
+    <>
+      <a
+        href="#rodape"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-20 focus:z-[60] focus:rounded-md focus:bg-paper focus:px-4 focus:py-2"
+      >
+        {props.t("Pular a casa e ir para o rodapé")}
+      </a>
+      {mode === "stage" ? (
+        <StageHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
+      ) : (
+        <StackedHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
+      )}
+      <NightHouse t={props.t} />
+      <HiveMenu t={props.t} active={active} goTo={goTo} />
+      <a
+        href={props.wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="order-pill fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold sm:text-base"
+      >
+        {props.whatsappIcon("h-5 w-5")}
+        {props.t("Encomendar")}
+      </a>
+
+      <ProductSheet c={props.c} t={props.t} index={product} setIndex={setProduct} whatsappIcon={props.whatsappIcon} />
+      <JarLightbox c={props.c} t={props.t} index={jar} setIndex={setJar} />
+      <Dialog open={recipeOpen} onOpenChange={setRecipeOpen}>
+        <DialogContent className="paper-sheet max-h-[85vh] max-w-2xl overflow-y-auto">
+          <DialogTitle className="font-display text-3xl text-ink">{props.t(props.c.aboutTitle)}</DialogTitle>
+          <DialogDescription className="sr-only">{props.t("Caderno de receitas")}</DialogDescription>
+          {props.c.aboutImage && (
+            <img src={props.c.aboutImage} alt="" className="mx-auto max-h-56 w-auto object-contain" />
+          )}
+          <p className="whitespace-pre-line text-base leading-relaxed text-ink sm:text-lg">{props.t(props.c.aboutText)}</p>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+type SceneProps = Props & {
+  active: number;
+  setActive: (i: number) => void;
+  goToRef: React.MutableRefObject<(i: number) => void>;
+  openProduct: (i: number) => void;
+  openJar: (i: number) => void;
+  openRecipe: () => void;
+};
+
+/* ---------------------------- Illustrated rooms --------------------------- */
+
+function SceneBox({
+  src,
+  srcSm,
+  alt,
+  cover,
+  children,
+}: {
+  src: string;
+  srcSm: string;
+  alt: string;
+  cover?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={`scene-box ${cover ? "scene-box--cover" : "relative w-full"}`}>
+      <img
+        src={src}
+        srcSet={`${srcSm} 860w, ${src} 1536w`}
+        sizes={cover ? "max(100vw, 150vh)" : "100vw"}
+        alt={alt}
+        loading={cover ? "eager" : "lazy"}
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 h-full w-full select-none object-cover"
+      />
+      {children}
+    </div>
+  );
+}
+
+function hot(x: number, y: number, w: number, h?: number): CSSProperties {
+  return {
+    left: `${x}%`,
+    top: `${y}%`,
+    width: `${w}cqw`,
+    height: h ? `${h}cqw` : `${w}cqw`,
+    transform: "translate(-50%, -50%)",
+  };
+}
+
+function PorchArt({
+  c,
+  t,
+  cover,
+  onEnter,
+  doorRef,
+  doorOpen,
+}: {
+  c: SiteContent;
+  t: T;
+  cover?: boolean;
+  onEnter: () => void;
+  doorRef?: React.RefObject<HTMLDivElement | null>;
+  doorOpen?: boolean;
+}) {
+  const doorBg: CSSProperties = {
+    backgroundImage: `url(${porchImg})`,
+    backgroundSize: `${(100 / DOOR.w) * 100}% ${(100 / DOOR.h) * 100}%`,
+    backgroundPosition: `${(DOOR.l / (100 - DOOR.w)) * 100}% ${(DOOR.t / (100 - DOOR.h)) * 100}%`,
+  };
+  return (
+    <SceneBox src={porchImg} srcSm={porchSm} alt={t("Varanda da casa Beescoitices, com porta redonda e vitral de colmeia")} cover={cover}>
+      {/* the door: kitchen glimpse behind, leaf swings on its hinge */}
+      <div
+        className="absolute"
+        style={{ left: `${DOOR.l}%`, top: `${DOOR.t}%`, width: `${DOOR.w}%`, height: `${DOOR.h}%`, perspective: "900px" }}
+      >
+        <div className="door-portal absolute inset-0 overflow-hidden">
+          <img src={kitchenSm} alt="" aria-hidden className="h-full w-full object-cover" style={{ objectPosition: "45% 40%" }} />
+        </div>
+        <div
+          ref={doorRef}
+          className={`door-leaf absolute inset-0 ${doorOpen ? "door-leaf--open" : ""}`}
+          style={doorBg}
+        />
+        <button
+          type="button"
+          onClick={onEnter}
+          className="hotspot absolute inset-0 rounded-[50%]"
+          aria-label={t("Abrir a porta e entrar na cozinha")}
+        />
+      </div>
+      {/* hanging sign */}
+      <div
+        aria-hidden
+        className="absolute grid place-items-center font-display font-black text-paper"
+        style={{ ...hot(78.8, 18.5, 14, 5.6), fontSize: "1.65cqw", letterSpacing: "0.02em" }}
+      >
+        {c.brand}
+      </div>
+      {c.heroImage && (
+        <div className="hex-clip absolute overflow-hidden" style={hot(19.5, 33.6, 11.6, 13.2)}>
+          <img src={c.heroImage} alt={t(c.heroTitle)} className="h-full w-full object-cover" />
+        </div>
+      )}
+    </SceneBox>
+  );
+}
+
+function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?: boolean; openRecipe: () => void }) {
+  return (
+    <SceneBox src={kitchenImg} srcSm={kitchenSm} alt={t("Cozinha da vó com fogão a lenha, armário verde e caderno de receitas")} cover={cover}>
+      {c.aboutImage && (
+        <div className="absolute grid place-items-center overflow-hidden bg-paper" style={hot(68.3, 14.6, 5.4, 7.2)}>
+          <img src={c.aboutImage} alt="" aria-hidden className="h-full w-full object-contain p-[0.3cqw]" />
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={openRecipe}
+        className="hotspot hotspot--glow absolute rounded-[1cqw]"
+        style={hot(82.6, 71.5, 21, 7.5)}
+        aria-label={t("Abrir o caderno de receitas: ") + t(c.aboutTitle)}
+      />
+      <button
+        type="button"
+        onClick={openRecipe}
+        className="hotspot hotspot--glow absolute rounded-[0.4cqw]"
+        style={hot(84.1, 29.5, 6.4, 8)}
+        aria-label={t("Ler o bilhete no armário")}
+      />
+    </SceneBox>
+  );
+}
+
+function TableArt({ c, t, cover, openProduct }: { c: SiteContent; t: T; cover?: boolean; openProduct: (i: number) => void }) {
+  return (
+    <SceneBox src={tableImg} srcSm={tableSm} alt={t("Mesa vista de cima com toalha xadrez e pratos")} cover={cover}>
+      {PLATES.map(([x, y], i) => {
+        const g = c.gallery[i];
+        if (!g) return null;
+        return (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => openProduct(i)}
+            className="plate-btn absolute rounded-full"
+            style={hot(x, y, 19.4)}
+            aria-label={t(g.caption) || t("Produto")}
+          >
+            <img
+              src={g.src}
+              alt=""
+              loading="lazy"
+              className="plate-food absolute left-1/2 top-1/2 h-[64%] w-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"
+            />
+            {cover && g.caption && (
+              <span className="plate-tag absolute left-1/2 top-[96%] -translate-x-1/2 whitespace-nowrap" style={{ fontSize: "0.95cqw" }}>
+                {t(g.caption)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </SceneBox>
+  );
+}
+
+function jarStart(k: number, n: number) {
+  if (n === 0 || k >= Math.min(6, n)) return -1;
+  return n >= 6 ? Math.floor((k * n) / 6) : k;
+}
+
+function PantryArt({ c, t, cover, openJar }: { c: SiteContent; t: T; cover?: boolean; openJar: (i: number) => void }) {
+  const n = c.carousel.length;
+  return (
+    <SceneBox src={pantryImg} srcSm={pantrySm} alt={t("Despensa com prateleiras hexagonais cheias de potes")} cover={cover}>
+      {CUBBIES.map(([x, y], k) => {
+        const start = jarStart(k, n);
+        if (start < 0) return null;
+        return (
+          <button
+            key={k}
+            type="button"
+            onClick={() => openJar(start)}
+            className="jar-btn hotspot--glow absolute"
+            style={hot(x, y, 15.5, 16)}
+            aria-label={`${t("Abrir pote")} ${k + 1} — ${t(c.carouselTitle)}`}
+          >
+            <span className="jar-peek absolute bottom-[8%] left-1/2 -translate-x-1/2 overflow-hidden rounded-full">
+              <img src={c.carousel[start]} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </span>
+          </button>
+        );
+      })}
+    </SceneBox>
+  );
+}
+
+function Notebook({ c, t, wa, whatsappIcon }: Pick<Props, "c" | "t" | "wa" | "whatsappIcon">) {
+  const feats = [
+    { icon: "🎂", title: "Feito na hora", text: "Receitas caseiras, sem pressa." },
+    { icon: "🛵", title: "Combinamos a entrega", text: "Retirada ou entrega no bairro." },
+    { icon: "💛", title: "Do jeitinho da vó", text: "Carinho em cada mordida." },
+  ];
+  return (
+    <div className="notebook mx-auto grid w-full max-w-5xl md:grid-cols-2">
+      <div className="notebook-page notebook-page--left p-6 sm:p-10">
+        <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-rust">🍯 {t("Pedidos abertos")}</p>
+        <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-5xl">{t(c.contactTitle)}</h2>
+        <p className="mt-4 text-base leading-relaxed text-ink/80 sm:text-lg">{t(c.contactText)}</p>
+        <ul className="mt-6 space-y-3">
+          {feats.map((f) => (
+            <li key={f.title} className="flex gap-3">
+              <span className="text-xl" aria-hidden>{f.icon}</span>
+              <span>
+                <strong className="font-display text-ink">{t(f.title)}</strong>
+                <span className="block text-sm text-ink/70">{t(f.text)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="notebook-page notebook-page--right flex flex-col items-center justify-center gap-5 p-6 text-center sm:p-10">
+        <p className="font-display text-xl italic text-ink/80">{t("Anote aí o nosso recado:")}</p>
+        <Button asChild size="lg" className="h-16 w-full max-w-xs gap-3 rounded-full text-lg font-extrabold shadow-lg transition-transform hover:scale-[1.03]">
+          <a href={wa} target="_blank" rel="noopener noreferrer">
+            {whatsappIcon("h-7 w-7")}
+            {t("Chamar no WhatsApp")}
+          </a>
+        </Button>
+        <p className="text-sm text-ink/70">{t("Resposta rapidinho • Encomendas para festas e presentes")}</p>
+        <div aria-hidden className="mt-2 h-px w-40 border-t-2 border-dashed border-ink/30" />
+        <p className="font-display text-lg text-ink">— {c.brand} 🐝</p>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- Desktop stage ------------------------------ */
+
+function StageHouse(p: SceneProps) {
+  const { c, t, wa, whatsappIcon, active, setActive, goToRef } = p;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const L = {
+    porch: useRef<HTMLDivElement>(null),
+    door: useRef<HTMLDivElement>(null),
+    kitchen: useRef<HTMLDivElement>(null),
+    table: useRef<HTMLDivElement>(null),
+    pantry: useRef<HTMLDivElement>(null),
+    notebook: useRef<HTMLDivElement>(null),
+    vineL: useRef<HTMLDivElement>(null),
+    vineR: useRef<HTMLDivElement>(null),
+    chair: useRef<HTMLDivElement>(null),
+    post: useRef<HTMLDivElement>(null),
+    bee: useRef<HTMLButtonElement>(null),
+    beeFlip: useRef<HTMLDivElement>(null),
+  };
+  const activeRef = useRef(0);
+  const settledRef = useRef(true);
+  const [settled, setSettled] = useState(true);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number; e: string }[]>([]);
+  const beePos = useRef({ x: 64, y: 26, s: 1, vx: 0 });
+
+  const trackTop = () => (trackRef.current ? trackRef.current.getBoundingClientRect().top + window.scrollY : 0);
+  const seg = () => window.innerHeight * SEG_VH;
+
+  useEffect(() => {
+    goToRef.current = (i: number) => smoothScrollTo(trackTop() + i * seg() + 2);
+  });
+
+  useEffect(() => {
+    let raf = 0;
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+    const onMove = (e: PointerEvent) => {
+      tmx = (e.clientX / window.innerWidth) * 2 - 1;
+      tmy = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    const set = (el: HTMLElement | null, tr: string, op: number) => {
+      if (!el) return;
+      el.style.transform = tr;
+      el.style.opacity = String(op);
+      el.style.visibility = op <= 0.001 ? "hidden" : "visible";
+    };
+
+    const frame = (time: number) => {
+      raf = requestAnimationFrame(frame);
+      const r = Math.min(N, Math.max(0, (window.scrollY - trackTop()) / seg()));
+      const i = Math.min(N - 1, Math.floor(r));
+      const f = r - i;
+      const pr = r >= N ? N : i + smooth(clamp01((f - 0.22) / 0.56));
+      mx = lerp(mx, tmx, 0.06);
+      my = lerp(my, tmy, 0.06);
+      const par = `translate3d(${-mx * 12}px, ${-my * 9}px, 0)`;
+
+      // Porch -> door opens -> camera flies through it
+      const open = smooth(clamp01((pr - 0.04) / 0.38));
+      if (L.door.current) L.door.current.style.transform = `rotateY(${-open * 108}deg)`;
+      const zoom = smooth(clamp01((pr - 0.28) / 0.72));
+      set(L.porch.current, `${par} scale(${1 + zoom * zoom * 5.5})`, 1 - clamp01((pr - 0.86) / 0.14));
+      set(L.vineL.current, `translate3d(${-zoom * 40 - mx * 30}vw, ${zoom * 10}vh, 0) scale(${1 + zoom * 2.5})`, 1 - clamp01((pr - 0.6) / 0.3));
+      set(L.vineR.current, `translate3d(${zoom * 40 - mx * 30}vw, ${zoom * 14}vh, 0) scale(${1 + zoom * 2.5})`, 1 - clamp01((pr - 0.6) / 0.3));
+
+      // Kitchen: revealed through the door, then camera tilts down to the table
+      if (pr < 1) {
+        const a = clamp01((pr - 0.84) / 0.16);
+        set(L.kitchen.current, `${par} scale(${1.22 - 0.22 * smooth(clamp01((pr - 0.84) / 0.3))})`, a);
+      } else {
+        const x = smooth(clamp01(pr - 1));
+        set(
+          L.kitchen.current,
+          `${par} perspective(1400px) translateY(${-x * 16}%) rotateX(${x * 30}deg) scale(${1 + x * 0.7})`,
+          1 - clamp01((pr - 1.45) / 0.35),
+        );
+      }
+      const ch = clamp01((pr - 1.25) / 0.7);
+      set(L.chair.current, `translate3d(${-mx * 40}px, ${lerp(110, -130, ch)}vh, 0)`, ch > 0 && ch < 1 ? 1 : 0);
+
+      // Table: perspective shifts to an overhead view, then lateral pan to pantry
+      if (pr < 2) {
+        const b = smooth(clamp01((pr - 1.3) / 0.7));
+        set(
+          L.table.current,
+          `${par} perspective(1400px) translateY(${(1 - b) * 38}%) rotateX(${(1 - b) * 52}deg) scale(${1.3 - 0.3 * b})`,
+          clamp01((pr - 1.35) / 0.3),
+        );
+      } else {
+        const x = smooth(clamp01(pr - 2));
+        set(L.table.current, `${par} translateX(${-x * 80}%) scale(${1 - x * 0.1})`, 1 - clamp01((pr - 2.65) / 0.35));
+      }
+      const po = clamp01((pr - 2.15) / 0.7);
+      set(L.post.current, `translate3d(${lerp(120, -60, po)}vw, 0, 0)`, po > 0 && po < 1 ? 1 : 0);
+
+      // Pantry: slides in, then camera leans in to the notebook on the drawer
+      if (pr < 3) {
+        const x = smooth(clamp01(pr - 2));
+        set(L.pantry.current, `${par} translateX(${(1 - x) * 80}%) scale(${0.9 + 0.1 * x})`, clamp01((pr - 2.15) / 0.3));
+      } else {
+        const y = smooth(clamp01(pr - 3));
+        set(L.pantry.current, `${par} scale(${1 + y * 1.8})`, 1 - clamp01((pr - 3.4) / 0.35));
+      }
+      const z = smooth(clamp01((pr - 3.3) / 0.7));
+      set(
+        L.notebook.current,
+        `translate3d(${-mx * 6}px, ${(1 - z) * 30 - my * 5}%, 0) rotate(${(1 - z) * -9}deg) scale(${0.42 + 0.58 * z})`,
+        clamp01((pr - 3.3) / 0.25),
+      );
+
+      // Active room + "settled" state
+      const near = Math.round(pr);
+      const isSettled = Math.abs(pr - near) < 0.12;
+      if (near !== activeRef.current) {
+        activeRef.current = near;
+        setActive(near);
+      }
+      if (isSettled !== settledRef.current) {
+        settledRef.current = isSettled;
+        setSettled(isSettled);
+      }
+
+      // Bee guide: follows raw scroll (leads the camera), with springy motion
+      const k = r * 2;
+      const k0 = Math.min(BEE_KEYS.length - 1, Math.floor(k));
+      const k1 = Math.min(BEE_KEYS.length - 1, k0 + 1);
+      const kt = smooth(k - k0);
+      const tx = lerp(BEE_KEYS[k0][0], BEE_KEYS[k1][0], kt);
+      const ty = lerp(BEE_KEYS[k0][1], BEE_KEYS[k1][1], kt);
+      const ts = lerp(BEE_KEYS[k0][2], BEE_KEYS[k1][2], kt);
+      const b = beePos.current;
+      const nx = lerp(b.x, tx, 0.045);
+      b.vx = lerp(b.vx, nx - b.x, 0.2);
+      b.y = lerp(b.y, ty, 0.045);
+      b.x = nx;
+      b.s = lerp(b.s, ts, 0.05);
+      const bobY = Math.sin(time / 420) * 1.1;
+      const bobX = Math.cos(time / 700) * 0.6;
+      if (L.bee.current) {
+        L.bee.current.style.transform = `translate3d(${b.x + bobX}vw, ${b.y + bobY}vh, 0) translate(-50%, -50%) scale(${b.s}) rotate(${Math.max(-25, Math.min(25, b.vx * 60))}deg)`;
+      }
+      if (L.beeFlip.current) {
+        if (b.vx < -0.02) L.beeFlip.current.style.transform = "scaleX(-1)";
+        else if (b.vx > 0.02) L.beeFlip.current.style.transform = "scaleX(1)";
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keyboard: arrows / PageUp / PageDown jump between rooms while inside the house.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const tg = e.target as HTMLElement | null;
+      if (tg && (tg.closest("input, textarea, select, [contenteditable]") || tg.closest("[role=dialog]"))) return;
+      if (document.querySelector("[role=dialog]")) return;
+      const top = trackTop();
+      const end = top + N * seg();
+      if (window.scrollY < top - 10 || window.scrollY > end + 10) return;
+      const fwd = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+      const back = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+      if (!fwd && !back) return;
+      const cur = activeRef.current;
+      if (fwd && cur >= N) return; // let the page continue to the footer
+      if (back && cur <= 0) return;
+      e.preventDefault();
+      goToRef.current(cur + (fwd ? 1 : -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const burst = () => {
+    const el = L.bee.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const emojis = ["❤️", "💛", "🍯", "💖", "🐝"];
+    const items = Array.from({ length: 8 }, (_, i) => ({
+      id: Date.now() + i,
+      x: rect.left + rect.width / 2 + (Math.random() - 0.5) * 50,
+      y: rect.top + rect.height / 2 + (Math.random() - 0.5) * 40,
+      e: emojis[Math.floor(Math.random() * emojis.length)],
+    }));
+    setBursts((b) => [...b, ...items]);
+    setTimeout(() => setBursts((b) => b.filter((x) => !items.some((n) => n.id === x.id))), 1500);
+  };
+
+  const panel = (i: number) => (active === i && settled ? "stage-panel stage-panel--on" : "stage-panel");
+
+  return (
+    <div ref={trackRef} className="relative" style={{ height: `calc(100vh + ${N * SEG_VH * 100}vh)` }}>
+      {ROOMS.map((room, i) => (
+        <div
+          key={room.id}
+          id={room.id}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0"
+          style={{ top: `${i * SEG_VH * 100}vh`, height: `${SEG_VH * 100}vh` }}
+        />
+      ))}
+      <div className="house-stage sticky top-0 h-screen overflow-hidden">
+        <div ref={L.notebook} className="scene-layer notebook-desk grid place-items-center px-10 pt-16" style={{ opacity: 0, visibility: "hidden" }}>
+          <div className={active === 4 ? "" : "pointer-events-none"}>
+            <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
+          </div>
+        </div>
+        <div ref={L.pantry} className={`scene-layer ${active === 3 ? "" : "pointer-events-none"}`} style={{ opacity: 0, visibility: "hidden", transformOrigin: "62% 88%" }}>
+          <PantryArt c={c} t={t} cover openJar={p.openJar} />
+        </div>
+        <div ref={L.table} className={`scene-layer ${active === 2 ? "" : "pointer-events-none"}`} style={{ opacity: 0, visibility: "hidden" }}>
+          <TableArt c={c} t={t} cover openProduct={p.openProduct} />
+        </div>
+        <div ref={L.kitchen} className={`scene-layer ${active === 1 ? "" : "pointer-events-none"}`} style={{ opacity: 0, visibility: "hidden", transformOrigin: "50% 80%" }}>
+          <KitchenArt c={c} t={t} cover openRecipe={p.openRecipe} />
+        </div>
+        <div ref={L.porch} className={`scene-layer ${active === 0 ? "" : "pointer-events-none"}`} style={{ transformOrigin: "50% 40%" }}>
+          <PorchArt c={c} t={t} cover onEnter={() => goToRef.current(1)} doorRef={L.door} />
+        </div>
+
+        {/* Foreground objects passing in front of the camera */}
+        <div ref={L.vineL} aria-hidden className="fg-vine fg-vine--l pointer-events-none absolute -left-10 bottom-0 h-[70vh] w-[24vw]" />
+        <div ref={L.vineR} aria-hidden className="fg-vine fg-vine--r pointer-events-none absolute -right-10 bottom-0 h-[60vh] w-[22vw]" />
+        <div ref={L.chair} aria-hidden className="fg-chair pointer-events-none absolute left-[8vw] top-0 h-[90vh] w-[38vw]" style={{ visibility: "hidden" }} />
+        <div ref={L.post} aria-hidden className="fg-post pointer-events-none absolute inset-y-0 left-0 w-[14vw]" style={{ visibility: "hidden" }} />
+
+        {/* Room panels */}
+        <div className={`${panel(0)} left-10 bottom-10 max-w-md`}>
+          <div className="paper-card p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-rust">{t("🍪 Um mundo de delícias te espera!")}</p>
+            <h1 className="mt-2 font-display text-5xl font-black leading-none tracking-tight text-ink">
+              <span className="text-honey-ink">Bee</span>scoitices
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-ink/80">{t(c.heroSubtitle)}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button asChild className="gap-2 rounded-full">
+                <a href={wa} target="_blank" rel="noopener noreferrer">
+                  {whatsappIcon("h-4 w-4")}
+                  {t(c.heroCta)}
+                </a>
+              </Button>
+              <Button variant="outline" className="rounded-full border-ink/40 bg-paper" onClick={() => goToRef.current(1)}>
+                {t("Entrar na casa")} ↓
+              </Button>
+            </div>
+          </div>
+        </div>
+        <div className={`${panel(1)} left-10 top-24 max-w-sm`}>
+          <div className="paper-card p-6">
+            <h2 className="font-display text-3xl font-black text-ink">{t(c.aboutTitle)}</h2>
+            <p className="mt-3 line-clamp-5 whitespace-pre-line text-sm leading-relaxed text-ink/80">{t(c.aboutText)}</p>
+            <Button variant="outline" className="mt-4 rounded-full border-ink/40 bg-paper" onClick={p.openRecipe}>
+              📖 {t("Abrir o caderno de receitas")}
+            </Button>
+          </div>
+        </div>
+        <div className={`${panel(2)} left-1/2 top-20 -translate-x-1/2 text-center`}>
+          <div className="paper-card px-6 py-4">
+            <h2 className="font-display text-3xl font-black text-ink">{t(c.galleryTitle)}</h2>
+            <p className="text-sm text-ink/75">{t(c.gallerySubtitle)}</p>
+            {c.gallery.length > PLATES.length && (
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {c.gallery.slice(PLATES.length).map((g, j) => (
+                  <button key={g.id} type="button" onClick={() => p.openProduct(PLATES.length + j)} className="tag-btn">
+                    {t(g.caption) || t("Produto")}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className={`${panel(3)} bottom-10 left-10 max-w-sm`}>
+          <div className="paper-card p-6">
+            <h2 className="font-display text-3xl font-black text-ink">{t(c.carouselTitle)}</h2>
+            <p className="mt-2 text-sm text-ink/75">
+              {c.carousel.length ? t("Toque nos potes das prateleiras para abrir.") : t(c.carouselSubtitle)}
+            </p>
+            {c.carousel.length > 0 && (
+              <Button variant="outline" className="mt-4 rounded-full border-ink/40 bg-paper" onClick={() => p.openJar(0)}>
+                🫙 {t("Ver todas")}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Bee guide */}
+        <button
+          ref={L.bee}
+          type="button"
+          onClick={burst}
+          className="bee-guide absolute left-0 top-0 z-30 h-24 w-28 border-0 bg-transparent p-0"
+          aria-label={t("Abelhinha guia — clique para receber carinho")}
+        >
+          <div ref={L.beeFlip} className="h-full w-full transition-transform duration-500">
+            <BeeSprite className="h-full w-full drop-shadow-md" />
+          </div>
+          <span className={`bee-bubble ${settled ? "bee-bubble--on" : ""}`} aria-live="polite">
+            {t(BUBBLES[active] ?? "")}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => smoothScrollTo(trackTop() + N * seg() + window.innerHeight)}
+          className="absolute right-6 top-20 z-30 rounded-full border border-ink/30 bg-paper/80 px-3 py-1 text-xs font-bold text-ink backdrop-blur hover:bg-paper"
+        >
+          {t("Pular passeio")} ⤓
+        </button>
+        <p className="sr-only" aria-live="polite">
+          {t("Você está em")}: {t(ROOMS[active]?.label ?? "")}
+        </p>
+      </div>
+      {bursts.map((b) => (
+        <span key={b.id} className="bee-burst pointer-events-none fixed z-[101] text-2xl" style={{ left: b.x, top: b.y }}>
+          {b.e}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* --------------------------- Mobile / reduced motion ---------------------- */
+
+function StackedHouse(p: SceneProps) {
+  const { c, t, wa, whatsappIcon, active, setActive, goToRef } = p;
+  const [doorOpen, setDoorOpen] = useState(false);
+  const porchRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    goToRef.current = (i: number) => {
+      const el = document.getElementById(ROOMS[i].id);
+      if (el) smoothScrollTo(el.getBoundingClientRect().top + window.scrollY - 64);
+    };
+  });
+
+  useEffect(() => {
+    const els = ROOMS.map((r) => document.getElementById(r.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const idx = els.indexOf(e.target as HTMLElement);
+            if (idx >= 0) setActive(idx);
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    // Door opens as the visitor walks up the porch steps.
+    const onScroll = () => {
+      const el = porchRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setDoorOpen(r.top < -r.height * 0.18);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [setActive]);
+
+  const sectionCls = "relative scroll-mt-16";
+  return (
+    <div className="house-stacked">
+      <section id="top" ref={porchRef} className={`${sectionCls} pb-10`}>
+        <PorchArt c={c} t={t} onEnter={() => goToRef.current(1)} doorOpen={doorOpen} />
+        <div className="relative z-10 mx-4 -mt-8 sm:mx-auto sm:max-w-lg">
+          <div className="paper-card p-5 text-center">
+            <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-rust">{t("🍪 Um mundo de delícias te espera!")}</p>
+            <h1 className="mt-2 font-display text-5xl font-black leading-none tracking-tight text-ink">
+              <span className="text-honey-ink">Bee</span>scoitices
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-ink/80">{t(c.heroSubtitle)}</p>
+            <div className="mt-5 flex flex-col gap-2">
+              <Button asChild size="lg" className="gap-2 rounded-full">
+                <a href={wa} target="_blank" rel="noopener noreferrer">
+                  {whatsappIcon("h-5 w-5")}
+                  {t(c.heroCta)}
+                </a>
+              </Button>
+              <Button variant="outline" size="lg" className="rounded-full border-ink/40 bg-paper" onClick={() => goToRef.current(1)}>
+                {t("Entrar na casa")} ↓
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Corridor t={t} label="Passando pela porta…" />
+
+      <section id="sobre" className={`${sectionCls} reveal-zoom`}>
+        <KitchenArt c={c} t={t} openRecipe={p.openRecipe} />
+        <div className="relative z-10 mx-4 -mt-6 sm:mx-auto sm:max-w-lg">
+          <div className="paper-card p-5">
+            <h2 className="font-display text-3xl font-black text-ink">{t(c.aboutTitle)}</h2>
+            <p className="mt-3 line-clamp-6 whitespace-pre-line text-sm leading-relaxed text-ink/80">{t(c.aboutText)}</p>
+            <Button variant="outline" className="mt-4 w-full rounded-full border-ink/40 bg-paper" onClick={p.openRecipe}>
+              📖 {t("Abrir o caderno de receitas")}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Corridor t={t} label="Puxando uma cadeira…" />
+
+      <section id="galeria" className={`${sectionCls} reveal`}>
+        <div className="px-4 pb-4 text-center">
+          <h2 className="font-display text-3xl font-black text-ink">{t(c.galleryTitle)}</h2>
+          <p className="text-sm text-ink/75">{t(c.gallerySubtitle)}</p>
+        </div>
+        <TableArt c={c} t={t} openProduct={p.openProduct} />
+        {c.gallery.length > 0 && (
+          <div className="mx-4 mt-4 flex flex-wrap justify-center gap-2">
+            {c.gallery.map((g, i) => (
+              <button key={g.id} type="button" onClick={() => p.openProduct(i)} className="tag-btn">
+                {t(g.caption) || t("Produto")}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <Corridor t={t} label="Rumo à despensa…" />
+
+      <section id="delicias" className={`${sectionCls} reveal-right`}>
+        <div className="px-4 pb-4 text-center">
+          <h2 className="font-display text-3xl font-black text-ink">{t(c.carouselTitle)}</h2>
+          <p className="text-sm text-ink/75">{t(c.carouselSubtitle)}</p>
+        </div>
+        <PantryArt c={c} t={t} openJar={p.openJar} />
+        {c.carousel.length > 0 && <div className="mt-6">{p.renderCarousel(c.carousel)}</div>}
+      </section>
+
+      <Corridor t={t} label="Abrindo o caderno…" />
+
+      <section id="contato" className={`${sectionCls} notebook-desk px-3 py-12 sm:px-6`}>
+        <div className="reveal-zoom">
+          <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
+        </div>
+      </section>
+
+      <MobileBee t={t} active={active} />
+    </div>
+  );
+}
+
+function Corridor({ t, label }: { t: T; label: string }) {
+  return (
+    <div aria-hidden className="corridor flex items-center justify-center gap-3 py-10 text-sm italic text-ink/60">
+      <span className="corridor-trail" />
+      <span className="font-display">{t(label)}</span>
+      <span className="corridor-trail" />
+    </div>
+  );
+}
+
+const MOBILE_BEE = [
+  [72, 18], [14, 30], [70, 26], [16, 34], [74, 20],
+] as const;
+
+function MobileBee({ t, active }: { t: T; active: number }) {
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number; e: string }[]>([]);
+  const [talk, setTalk] = useState(true);
+  useEffect(() => {
+    setTalk(true);
+    const id = setTimeout(() => setTalk(false), 4200);
+    return () => clearTimeout(id);
+  }, [active]);
+  const [x, y] = MOBILE_BEE[active] ?? MOBILE_BEE[0];
+  const onClick = (e: React.MouseEvent) => {
+    const emojis = ["❤️", "💛", "🍯", "💖", "🐝"];
+    const items = Array.from({ length: 7 }, (_, i) => ({
+      id: Date.now() + i,
+      x: e.clientX + (Math.random() - 0.5) * 40,
+      y: e.clientY + (Math.random() - 0.5) * 30,
+      e: emojis[Math.floor(Math.random() * emojis.length)],
+    }));
+    setBursts((b) => [...b, ...items]);
+    setTalk(true);
+    setTimeout(() => setBursts((b) => b.filter((x) => !items.some((n) => n.id === x.id))), 1500);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        className="mobile-bee fixed z-30 h-14 w-16 border-0 bg-transparent p-0"
+        style={{ left: `${x}vw`, top: `${y}vh`, transform: `scaleX(${x < 50 ? 1 : -1})` }}
+        aria-label={t("Abelhinha guia — clique para receber carinho")}
+      >
+        <BeeSprite className="bee-hover h-full w-full drop-shadow" />
+      </button>
+      <span
+        className={`bee-bubble bee-bubble--fixed ${talk ? "bee-bubble--on" : ""}`}
+        style={{ left: `${Math.min(x, 52)}vw`, top: `calc(${y}vh + 3.8rem)` }}
+        aria-live="polite"
+      >
+        {t(BUBBLES[active] ?? "")}
+      </span>
+      {bursts.map((b) => (
+        <span key={b.id} className="bee-burst pointer-events-none fixed z-[101] text-2xl" style={{ left: b.x, top: b.y }}>
+          {b.e}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/* ------------------------------ Night & menu ------------------------------ */
+
+function NightHouse({ t }: { t: T }) {
+  return (
+    <section aria-label={t("A casa à noite")} className="night-house relative overflow-hidden">
+      <div className="relative mx-auto aspect-[3/2] max-h-[80vh] w-full max-w-6xl">
+        <img src={porchSm} srcSet={`${porchSm} 860w, ${porchImg} 1536w`} sizes="100vw" alt="" aria-hidden loading="lazy" className="night-img absolute inset-0 h-full w-full object-cover" />
+        <span className="night-glow" style={{ left: "19.5%", top: "33.6%" }} />
+        <span className="night-glow" style={{ left: "77%", top: "35%" }} />
+        <span className="night-glow night-glow--door" style={{ left: "50%", top: "26%" }} />
+        <div className="night-fade absolute inset-0" />
+      </div>
+      <p className="relative -mt-16 pb-10 text-center font-display text-xl italic text-paper sm:-mt-24 sm:text-2xl">
+        {t("Volte sempre — a luz da cozinha fica acesa pra você.")} 🐝
+      </p>
+    </section>
+  );
+}
+
+function HiveMenu({ t, active, goTo }: { t: T; active: number; goTo: (i: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const btns = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    if (open) btns.current[active]?.focus();
+  }, [open, active]);
+  const onKey = (e: React.KeyboardEvent) => {
+    const idx = btns.current.findIndex((b) => b === document.activeElement);
+    if (e.key === "Escape") setOpen(false);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      btns.current[(idx + 1) % ROOMS.length]?.focus();
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      btns.current[(idx - 1 + ROOMS.length) % ROOMS.length]?.focus();
+    }
+  };
+  return (
+    <div className="fixed bottom-5 left-5 z-40" onKeyDown={onKey}>
+      <nav
+        aria-label={t("Mapa da casa")}
+        className={`hive-map absolute bottom-16 left-0 ${open ? "hive-map--open" : ""}`}
+        aria-hidden={!open}
+      >
+        <p className="mb-2 font-display text-sm font-bold text-ink">{t("Mapa da casa")}</p>
+        <ul className="hive-grid">
+          {ROOMS.map((r, i) => (
+            <li key={r.id}>
+              <button
+                ref={(el) => {
+                  btns.current[i] = el;
+                }}
+                type="button"
+                tabIndex={open ? 0 : -1}
+                aria-current={active === i ? "location" : undefined}
+                onClick={() => {
+                  goTo(i);
+                  setOpen(false);
+                }}
+                className={`hive-cell ${active === i ? "hive-cell--on" : ""}`}
+              >
+                <span aria-hidden className="text-lg">{r.icon}</span>
+                <span className="text-[0.65rem] font-bold leading-tight">{t(r.label)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={t("Abrir o mapa da casa")}
+        className="hive-toggle grid h-14 w-14 place-items-center"
+      >
+        <span aria-hidden className="text-2xl">{open ? "✕" : "🐝"}</span>
+      </button>
+    </div>
+  );
+}
+
+/* --------------------------------- Dialogs -------------------------------- */
+
+function ProductSheet({
+  c,
+  t,
+  index,
+  setIndex,
+  whatsappIcon,
+}: {
+  c: SiteContent;
+  t: T;
+  index: number | null;
+  setIndex: (i: number | null) => void;
+  whatsappIcon: (cls?: string) => ReactNode;
+}) {
+  const n = c.gallery.length;
+  const g = index !== null ? c.gallery[index] : undefined;
+  const msg = g ? `${c.whatsappMessage} (${g.caption})` : c.whatsappMessage;
+  const wa = `https://wa.me/${c.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+  return (
+    <Dialog open={!!g} onOpenChange={(o) => !o && setIndex(null)}>
+      <DialogContent
+        className="paper-sheet max-h-[90vh] max-w-3xl overflow-y-auto p-0"
+        onKeyDown={(e) => {
+          if (index === null || n < 2) return;
+          if (e.key === "ArrowRight") setIndex((index + 1) % n);
+          if (e.key === "ArrowLeft") setIndex((index - 1 + n) % n);
+        }}
+      >
+        {g && (
+          <div className="grid md:grid-cols-2">
+            <div className="relative p-4 md:p-6">
+              <div className="catalog-photo overflow-hidden">
+                <img src={g.src} alt={t(g.caption)} className="aspect-square w-full object-cover" />
+              </div>
+            </div>
+            <div className="flex flex-col p-6 pt-0 md:pl-0 md:pt-8">
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-rust">
+                {t("Ficha nº")} {String((index ?? 0) + 1).padStart(2, "0")}
+              </p>
+              <DialogTitle className="mt-2 font-display text-3xl font-black text-ink">{t(g.caption) || t("Produto")}</DialogTitle>
+              <div aria-hidden className="my-4 h-px border-t-2 border-dashed border-ink/25" />
+              <DialogDescription className="whitespace-pre-line text-base leading-relaxed text-ink/80">
+                {g.description ? t(g.description) : t("Feito com carinho, do jeitinho da vó.")}
+              </DialogDescription>
+              <div className="mt-auto flex flex-col gap-3 pt-6">
+                <Button asChild size="lg" className="gap-2 rounded-full">
+                  <a href={wa} target="_blank" rel="noopener noreferrer">
+                    {whatsappIcon("h-5 w-5")}
+                    {t("Encomendar pelo WhatsApp")}
+                  </a>
+                </Button>
+                {n > 1 && (
+                  <div className="flex justify-between gap-2">
+                    <Button variant="outline" className="rounded-full border-ink/30 bg-paper" onClick={() => setIndex(((index ?? 0) - 1 + n) % n)}>
+                      ← {t("Anterior")}
+                    </Button>
+                    <Button variant="outline" className="rounded-full border-ink/30 bg-paper" onClick={() => setIndex(((index ?? 0) + 1) % n)}>
+                      {t("Próximo")} →
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: number | null; setIndex: (i: number | null) => void }) {
+  const n = c.carousel.length;
+  const src = index !== null ? c.carousel[index] : undefined;
+  return (
+    <Dialog open={!!src} onOpenChange={(o) => !o && setIndex(null)}>
+      <DialogContent
+        className="paper-sheet max-h-[92vh] max-w-4xl overflow-y-auto"
+        onKeyDown={(e) => {
+          if (index === null || n < 2) return;
+          if (e.key === "ArrowRight") setIndex((index + 1) % n);
+          if (e.key === "ArrowLeft") setIndex((index - 1 + n) % n);
+        }}
+      >
+        <DialogTitle className="font-display text-2xl font-black text-ink">{t(c.carouselTitle)}</DialogTitle>
+        <DialogDescription className="sr-only">
+          {t("Imagem")} {(index ?? 0) + 1} / {n}
+        </DialogDescription>
+        {src && (
+          <div className="jar-open relative">
+            <img key={src} src={src} alt={`${t(c.carouselTitle)} ${(index ?? 0) + 1}`} className="jar-open-img mx-auto max-h-[62vh] w-auto rounded-xl object-contain" />
+            {n > 1 && (
+              <>
+                <button type="button" className="lb-arrow left-1" onClick={() => setIndex(((index ?? 0) - 1 + n) % n)} aria-label={t("Anterior")}>‹</button>
+                <button type="button" className="lb-arrow right-1" onClick={() => setIndex(((index ?? 0) + 1) % n)} aria-label={t("Próximo")}>›</button>
+              </>
+            )}
+          </div>
+        )}
+        {n > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {c.carousel.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`${t("Imagem")} ${i + 1}`}
+                className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 ${i === index ? "border-rust" : "border-transparent opacity-70"}`}
+              >
+                <img src={s} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
