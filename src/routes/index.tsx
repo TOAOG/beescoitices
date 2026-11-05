@@ -8,6 +8,8 @@ import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 import { CinematicIntro } from "@/components/CinematicIntro";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { Menu, X, Languages, Loader2 } from "lucide-react";
+import { House } from "@/components/house/House";
+import { setScroller } from "@/lib/scroll";
 
 function useHiveCols() {
   const [cols, setCols] = useState(4);
@@ -111,10 +113,11 @@ function IndexRoute() {
 }
 
 const NAV_SECTIONS = [
-  { id: "galeria", label: "Cardápio" },
-  { id: "sobre", label: "Quem somos" },
-  { id: "delicias", label: "Mais delícias" },
-  { id: "contato", label: "Contato" },
+  { id: "top", label: "Varanda" },
+  { id: "sobre", label: "Cozinha" },
+  { id: "galeria", label: "Mesa" },
+  { id: "delicias", label: "Despensa" },
+  { id: "contato", label: "Caderno" },
 ];
 
 function useActiveSection(ids: string[]) {
@@ -155,7 +158,7 @@ function SiteHeader({
 }) {
   const { t, lang, setLang, translating } = useI18n();
   const [open, setOpen] = useState(false);
-  const links = NAV_SECTIONS.filter((s) => s.id !== "delicias" || hasCarousel);
+  const links = NAV_SECTIONS;
   const active = useActiveSection(links.map((l) => l.id));
 
   return (
@@ -276,6 +279,7 @@ function Index() {
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    setScroller(lenis);
     const paint = () => {
       const h = document.documentElement;
       const total = h.scrollHeight - h.clientHeight;
@@ -294,6 +298,7 @@ function Index() {
     paint();
     return () => {
       cancelAnimationFrame(raf);
+      setScroller(null);
       lenis.destroy();
     };
   }, []);
@@ -349,218 +354,15 @@ function Index() {
         hasCarousel={c.carousel.length > 0}
       />
 
-      {/* Hero */}
-      <section
-        id="top"
-        className="relative scroll-mt-16 overflow-hidden border-b-4 border-secondary"
-        style={{ background: "var(--gradient-honey)" }}
-      >
-        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-30" />
-        <div className="container relative mx-auto flex min-h-[88vh] flex-col items-center justify-center px-4 py-20 text-center sm:py-32 md:py-56">
-          <div className="reveal in-view flex flex-col items-center">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border-2 border-secondary/60 bg-secondary px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-wider text-secondary-foreground shadow-[var(--shadow-honey)] sm:text-xs">
-              {t("🍪 Um mundo de delícias te espera!")}
-            </span>
-            {c.heroImage && (
-              <div
-                className="ornate-circle ornate-circle--plain mb-10 h-40 w-40 border-4 border-secondary sm:h-56 sm:w-56 md:h-72 md:w-72"
-              >
-                <img
-                  src={c.heroImage}
-                  alt={c.heroTitle}
-                  className="h-full w-full rounded-full object-cover"
-                />
-              </div>
-            )}
-            <h1 className="relative mx-auto max-w-[95vw] whitespace-nowrap text-4xl font-extrabold leading-[1] tracking-tight sm:text-6xl md:text-8xl lg:text-9xl">
-              <span
-                className="relative inline-block align-baseline text-primary"
-                style={{ textShadow: "0 4px 0 var(--hive)", verticalAlign: "baseline" }}
-              >
-                <img
-                  src={beeSilhouetteAsset.url}
-                  alt=""
-                  aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[380%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
-                />
-                <span className="relative">Bee</span>
-              </span>
-              <span className="align-baseline text-secondary" style={{ verticalAlign: "baseline" }}>scoitices</span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-base text-secondary/80 sm:text-lg md:text-xl">
-              {t(c.heroSubtitle)}
-            </p>
-            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Button asChild size="lg" variant="secondary" className="gap-2">
-                <a href={wa} target="_blank" rel="noopener noreferrer">
-                  <WhatsappIcon />
-                  {t(c.heroCta)}
-                </a>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#galeria">{t("Ver cardápio")}</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <House
+        c={c}
+        t={t}
+        wa={wa}
+        whatsappIcon={(cls) => <WhatsappIcon className={cls} />}
+        renderCarousel={(imgs) => <DraggableCarousel images={imgs} />}
+      />
 
-      {/* Gallery */}
-      <section
-        id="galeria"
-        className="section-fade-top gingham container mx-auto scroll-mt-20 rounded-[2rem] px-4 py-24 sm:py-40 md:py-[22rem] reveal-blur"
-      >
-        <div className="mb-12 text-center reveal sm:mb-20">
-          <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.galleryTitle)}</h2>
-          <p className="mt-2 text-muted-foreground">{t(c.gallerySubtitle)}</p>
-          <div aria-hidden className="stitch-divider mt-6" />
-        </div>
-
-        {c.gallery.length > 0 && (
-          <div className="grid gap-8 md:grid-cols-[2fr,3fr] reveal">
-            <div
-              ref={mainViewRef}
-              className="ornate-frame relative aspect-square self-start overflow-hidden"
-            >
-              {c.gallery.map((g, i) => (
-                <img
-                  key={g.id}
-                  src={g.src}
-                  alt={g.caption}
-                  loading="lazy"
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                    i === active ? "opacity-100" : "opacity-0"
-                  }`}
-                />
-              ))}
-              <div className="absolute bottom-0 left-0 right-0 bg-secondary/90 px-4 py-3 text-secondary-foreground">
-                <p className="text-lg font-bold">{t(c.gallery[active]?.caption ?? "")}</p>
-                {c.gallery[active]?.description && (
-                  <p className="mt-1 text-sm text-secondary-foreground/80">
-                    {t(c.gallery[active]?.description ?? "")}
-                  </p>
-                )}
-              </div>
-            </div>
-            <HiveGallery
-              items={c.gallery}
-              active={active}
-              onSelect={handleThumbClick}
-            />
-          </div>
-        )}
-      </section>
-
-      {/* About */}
-      <section
-        id="sobre"
-        className="relative scroll-mt-20 overflow-hidden border-y border-border reveal-zoom"
-        style={{ background: "var(--hive)" }}
-      >
-        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-[0.08]" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background:
-              "radial-gradient(60% 55% at 15% 20%, color-mix(in oklab, var(--plum) 45%, transparent), transparent 70%), radial-gradient(55% 50% at 85% 80%, color-mix(in oklab, var(--honey) 35%, transparent), transparent 70%)",
-          }}
-        />
-        <div className="container relative mx-auto grid gap-10 px-4 py-24 sm:py-40 md:grid-cols-2 md:items-center md:py-[22rem]">
-          <div className="reveal-left flex items-center justify-center">
-            {c.aboutImage ? (
-              <img
-                src={c.aboutImage}
-                alt={c.aboutTitle}
-                className="max-h-64 w-auto object-contain sm:max-h-80"
-              />
-            ) : (
-              <div className="grid h-48 w-48 place-items-center rounded-3xl border-2 border-dashed border-primary/40 text-center text-primary/60 sm:h-64 sm:w-64">
-                {t("Adicione um PNG no admin")}
-              </div>
-            )}
-          </div>
-          <div className="reveal-right text-secondary-foreground">
-            <h2 className="text-2xl font-extrabold text-primary sm:text-3xl md:text-4xl">
-              {t(c.aboutTitle)}
-            </h2>
-            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-primary/90 sm:text-lg">
-              {t(c.aboutText)}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Carousel */}
-      {c.carousel.length > 0 && (
-        <section
-          id="delicias"
-          className="section-fade-top scroll-mt-20 border-b border-border py-24 sm:py-40 md:py-[20rem] reveal-blur"
-        >
-          <div className="mb-12 text-center reveal sm:mb-16">
-            <h2 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">{t(c.carouselTitle)}</h2>
-            <p className="mt-2 text-muted-foreground">{t(c.carouselSubtitle)}</p>
-          <div aria-hidden className="stitch-divider mt-6" />
-          </div>
-          <DraggableCarousel images={c.carousel} />
-        </section>
-      )}
-
-      {/* Contact — seção independente */}
-      <section
-        id="contato"
-        className="section-fade-top relative scroll-mt-20 overflow-hidden border-y border-border py-28 sm:py-40 md:py-56 reveal-zoom"
-        style={{ background: "var(--gradient-honey)" }}
-      >
-        <div aria-hidden className="hex-texture pointer-events-none absolute inset-0 opacity-40" />
-        <div className="container relative mx-auto max-w-4xl px-4 text-center">
-          <p className="reveal inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-background/70 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-secondary sm:text-sm">
-            🍯 {t("Pedidos abertos")}
-          </p>
-          <h2 className="reveal mt-6 text-3xl font-extrabold leading-tight text-secondary sm:text-5xl md:text-6xl">
-            {t(c.contactTitle)}
-          </h2>
-          <p className="reveal mx-auto mt-5 max-w-2xl text-base leading-relaxed text-secondary/80 sm:text-xl">
-            {t(c.contactText)}
-          </p>
-          <div aria-hidden className="stitch-divider mx-auto mt-10 max-w-sm" />
-
-          <div className="reveal mt-10 flex flex-col items-center gap-4">
-            <Button
-              asChild
-              size="lg"
-              className="h-16 w-full max-w-sm gap-3 rounded-full px-10 text-lg font-extrabold shadow-lg transition-transform hover:scale-[1.03] sm:w-auto sm:text-xl"
-            >
-              <a href={wa} target="_blank" rel="noopener noreferrer">
-                <WhatsappIcon className="h-7 w-7" />
-                {t("Chamar no WhatsApp")}
-              </a>
-            </Button>
-            <p className="text-xs text-secondary/70 sm:text-sm">
-              {t("Resposta rapidinho • Encomendas para festas e presentes")}
-            </p>
-          </div>
-
-          <div className="reveal mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
-            {[
-              { icon: "🎂", title: "Feito na hora", text: "Receitas caseiras, sem pressa." },
-              { icon: "🛵", title: "Combinamos a entrega", text: "Retirada ou entrega no bairro." },
-              { icon: "💛", title: "Do jeitinho da vó", text: "Carinho em cada mordida." },
-            ].map((f) => (
-              <div
-                key={f.title}
-                className="rounded-2xl border border-secondary/20 bg-background/70 p-5 text-center backdrop-blur-sm"
-              >
-                <div className="text-2xl">{f.icon}</div>
-                <h3 className="mt-2 font-extrabold text-secondary">{t(f.title)}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{t(f.text)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer className="relative border-t border-border bg-secondary pt-14 pb-10 text-secondary-foreground">
+      <footer id="rodape" className="relative border-t border-border bg-secondary pt-14 pb-10 text-secondary-foreground">
         <div className="container mx-auto grid gap-10 px-4 sm:grid-cols-2 md:grid-cols-3">
           <div>
             <p className="text-2xl font-extrabold">
