@@ -1,0 +1,3 @@
+- Home page is the "illustrated house" in `src/components/house/House.tsx`: desktop (≥1024px, motion allowed) uses one sticky stage whose room layers are transformed from scroll in a rAF loop via refs (no per-frame React state); mobile and reduced-motion use the stacked layout. Why: smooth cinematic camera without re-renders, accessible fallback.
+- Hotspots over illustrations use % coordinates of the 3:2 art plus `cqw` sizes inside `.scene-box`; changing an illustration requires re-measuring those coordinates.
+- `html, body` use `overflow-x: clip` (not hidden) so `position: sticky` keeps working.
