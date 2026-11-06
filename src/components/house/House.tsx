@@ -639,8 +639,8 @@ function StageHouse(p: SceneProps) {
             </Button>
           </div>
         </div>
-        <div className={`${panel(2)} left-1/2 top-20 -translate-x-1/2 text-center`}>
-          <div className="paper-card px-6 py-4">
+        <div className={`${panel(2)} left-8 top-24 max-w-[17rem]`}>
+          <div className="paper-card px-5 py-4">
             <h2 className="font-display text-3xl font-black text-ink">{t(c.galleryTitle)}</h2>
             <p className="text-sm text-ink/75">{t(c.gallerySubtitle)}</p>
             {c.gallery.length > PLATES.length && (
