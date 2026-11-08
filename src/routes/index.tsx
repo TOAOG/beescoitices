@@ -7,7 +7,7 @@ import Lenis from "lenis";
 import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 import { CinematicIntro } from "@/components/CinematicIntro";
 import { I18nProvider, useI18n } from "@/lib/i18n";
-import { Menu, X, Languages, Loader2 } from "lucide-react";
+import { Languages, Loader2 } from "lucide-react";
 import { House } from "@/components/house/House";
 import { setScroller } from "@/lib/scroll";
 
@@ -112,156 +112,25 @@ function IndexRoute() {
   );
 }
 
-const NAV_SECTIONS = [
-  { id: "top", label: "Varanda" },
-  { id: "sobre", label: "Cozinha" },
-  { id: "galeria", label: "Mesa" },
-  { id: "delicias", label: "Despensa" },
-  { id: "contato", label: "Caderno" },
-];
 
-function useActiveSection(ids: string[]) {
-  const [activeId, setActiveId] = useState<string>("");
-  useEffect(() => {
-    const onScroll = () => {
-      const probe = window.innerHeight * 0.35;
-      let current = "";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom > probe) current = id;
-      }
-      setActiveId(current);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [ids.join(",")]);
-  return activeId;
-}
-
-function SiteHeader({
-  brand,
-  wa,
-  progressRef,
-  hasCarousel,
-}: {
-  brand: string;
-  wa: string;
-  progressRef: RefObject<HTMLDivElement | null>;
-  hasCarousel: boolean;
-}) {
-  const { t, lang, setLang, translating } = useI18n();
-  const [open, setOpen] = useState(false);
-  const links = NAV_SECTIONS;
-  const active = useActiveSection(links.map((l) => l.id));
-
+/** Discreet corner controls: reading progress thread + language switch. */
+function HouseCorner({ progressRef }: { progressRef: RefObject<HTMLDivElement | null> }) {
+  const { lang, setLang, translating } = useI18n();
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-      <div className="container mx-auto grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 lg:flex lg:justify-between">
-        <a href="#top" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-2xl">
-            🐝
-          </span>
-          <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
-            {brand}
-          </span>
-        </a>
-
-        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
-          {links.map((l) => (
-            <a
-              key={l.id}
-              href={`#${l.id}`}
-              className={`relative shrink-0 py-1 transition-colors ${
-                active === l.id ? "text-accent" : "hover:text-accent"
-              }`}
-            >
-              {t(l.label)}
-              <span
-                className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-accent transition-all duration-300 ${
-                  active === l.id ? "w-full opacity-100" : "w-0 opacity-0"
-                }`}
-              />
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="shrink-0 gap-1.5"
-            onClick={() => setLang(lang === "pt" ? "en" : "pt")}
-            aria-label="Trocar idioma / Switch language"
-          >
-            {translating ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Languages className="h-4 w-4" />
-            )}
-            {lang === "pt" ? "EN" : "PT"}
-          </Button>
-          <Button asChild size="sm" className="hidden shrink-0 gap-2 lg:inline-flex">
-            <a href={wa} target="_blank" rel="noopener noreferrer">
-              <WhatsappIcon className="h-4 w-4" />
-              WhatsApp
-            </a>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="shrink-0 px-2 lg:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label={open ? "Fechar menu" : "Abrir menu"}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
-        </div>
+    <>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-ink/10">
+        <div ref={progressRef} className="h-full w-full origin-left bg-honey will-change-transform" style={{ transform: "scaleX(0)" }} />
       </div>
-
-      {/* Mobile menu */}
-      <div
-        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur transition-[max-height,opacity] duration-300 lg:hidden ${
-          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-        }`}
+      <button
+        type="button"
+        onClick={() => setLang(lang === "pt" ? "en" : "pt")}
+        aria-label={lang === "pt" ? "Switch to English" : "Mudar para português"}
+        className="corner-chip fixed right-4 top-4 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold"
       >
-        <nav className="container mx-auto flex flex-col gap-1 px-4 py-3 text-sm font-medium">
-          {links.map((l) => (
-            <a
-              key={l.id}
-              href={`#${l.id}`}
-              onClick={() => setOpen(false)}
-              className={`rounded-lg px-3 py-2 transition-colors ${
-                active === l.id
-                  ? "bg-primary/20 text-accent"
-                  : "hover:bg-muted"
-              }`}
-            >
-              {t(l.label)}
-            </a>
-          ))}
-          <Button asChild size="sm" className="mt-2 gap-2">
-            <a href={wa} target="_blank" rel="noopener noreferrer">
-              <WhatsappIcon className="h-4 w-4" />
-              WhatsApp
-            </a>
-          </Button>
-        </nav>
-      </div>
-
-      <div
-        ref={progressRef}
-        className="absolute bottom-0 left-0 h-1 w-full origin-left bg-accent will-change-transform"
-        style={{ transform: "scaleX(0)" }}
-      />
-    </header>
+        {translating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
+        {lang === "pt" ? "EN" : "PT"}
+      </button>
+    </>
   );
 }
 
@@ -344,15 +213,8 @@ function Index() {
         aria-hidden
         className="hex-texture pointer-events-none fixed inset-0 z-0 opacity-[0.12]"
       />
-      <div className="relative z-10 pt-16">
-      <FlyingBee image={c.beeImage} intervalSec={c.beeIntervalSec} />
-      {/* Header */}
-      <SiteHeader
-        brand={c.brand}
-        wa={wa}
-        progressRef={progressRef}
-        hasCarousel={c.carousel.length > 0}
-      />
+      <div className="relative z-10">
+      <HouseCorner progressRef={progressRef} />
 
       <House
         c={c}
@@ -439,148 +301,6 @@ function Index() {
       </footer>
       </div>
     </div>
-  );
-}
-
-type Burst = { id: number; x: number; y: number; emoji: string };
-
-function FlyingBee({ image, intervalSec }: { image: string; intervalSec: number }) {
-  const [flying, setFlying] = useState(true);
-  const [pos, setPos] = useState({ x: -80, y: 100 });
-  const [rot, setRot] = useState(0);
-  const [bursts, setBursts] = useState<Burst[]>([]);
-  const [inHero, setInHero] = useState(true);
-  const rafRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setInHero(window.scrollY < window.innerHeight * 0.85);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    let waypoints: { x: number; y: number }[] = [];
-    let segIdx = 0;
-    let segStart = 0;
-    let segDur = 0;
-    const speed = 0.12; // px per ms
-
-    const startFlight = () => {
-      const w = window.innerWidth;
-      const h = Math.min(window.innerHeight, 800);
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      const startX = dir === 1 ? -80 : w + 80;
-      const endX = dir === 1 ? w + 80 : -80;
-      const pts = [{ x: startX, y: 80 + Math.random() * (h - 200) }];
-      const steps = 4 + Math.floor(Math.random() * 3);
-      for (let i = 1; i < steps; i++) {
-        pts.push({
-          x: startX + ((endX - startX) * i) / steps + (Math.random() - 0.5) * 120,
-          y: 60 + Math.random() * (h - 180),
-        });
-      }
-      pts.push({ x: endX, y: 80 + Math.random() * (h - 200) });
-      waypoints = pts;
-      segIdx = 0;
-      segStart = performance.now();
-      const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      segDur = d / speed;
-      setPos(pts[0]);
-      setFlying(true);
-    };
-
-    const tick = (t: number) => {
-      if (cancelled) return;
-      if (!waypoints.length) {
-        rafRef.current = requestAnimationFrame(tick);
-        return;
-      }
-      const a = waypoints[segIdx];
-      const b = waypoints[segIdx + 1];
-      if (!b) {
-        setFlying(false);
-        waypoints = [];
-        setTimeout(startFlight, intervalSec * 1000);
-        rafRef.current = requestAnimationFrame(tick);
-        return;
-      }
-      const p = Math.min(1, (t - segStart) / segDur);
-      const x = a.x + (b.x - a.x) * p;
-      const y = a.y + (b.y - a.y) * p;
-      setPos({ x, y });
-      const angle = Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
-      setRot(angle + 90);
-      if (p >= 1) {
-        segIdx++;
-        segStart = t;
-        const next = waypoints[segIdx + 1];
-        if (next) {
-          const d = Math.hypot(next.x - b.x, next.y - b.y);
-          segDur = d / speed;
-        }
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-
-    startFlight();
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      cancelled = true;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [intervalSec]);
-
-  const handleClick = () => {
-    const emojis = ["❤️", "💛", "🍯", "💖", "🐝"];
-    const newBursts: Burst[] = Array.from({ length: 7 }, (_, i) => ({
-      id: Date.now() + i,
-      x: pos.x + (Math.random() - 0.5) * 40,
-      y: pos.y + (Math.random() - 0.5) * 40,
-      emoji: emojis[Math.floor(Math.random() * emojis.length)],
-    }));
-    setBursts((b) => [...b, ...newBursts]);
-    setTimeout(() => {
-      setBursts((b) => b.filter((x) => !newBursts.find((n) => n.id === x.id)));
-    }, 1500);
-  };
-
-  if (!image) return null;
-
-  return (
-    <>
-      {flying && (
-        <button
-          type="button"
-          onClick={handleClick}
-          aria-label="Abelhinha"
-          className="fixed z-[100] cursor-pointer border-0 bg-transparent p-0"
-          style={{
-            left: 0,
-            top: 0,
-            transform: `translate(${pos.x}px, ${pos.y}px) rotate(${rot}deg)`,
-            transition: "transform 80ms linear, opacity 700ms ease, scale 700ms ease",
-            opacity: inHero ? 1 : 0,
-            scale: inHero ? "1" : "0.7",
-            pointerEvents: inHero ? "auto" : "none",
-          }}
-        >
-          <img src={image} alt="" className="h-12 w-12 select-none md:h-16 md:w-16" draggable={false} />
-        </button>
-      )}
-      {bursts.map((b) => (
-        <span
-          key={b.id}
-          className="pointer-events-none fixed z-[101] text-2xl bee-burst"
-          style={{ left: b.x, top: b.y }}
-        >
-          {b.emoji}
-        </span>
-      ))}
-    </>
   );
 }
 
