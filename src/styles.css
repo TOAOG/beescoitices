@@ -613,7 +613,7 @@ body {
 .hotspot { background: transparent; border: 0; cursor: pointer; }
 .hotspot:focus-visible, .plate-btn:focus-visible, .jar-btn:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
 .hotspot--glow { transition: box-shadow .3s ease, background .3s ease; }
-.hotspot--glow:hover { background: color-mix(in oklab, var(--honey) 18%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--honey) 60%, transparent), 0 0 30px color-mix(in oklab, var(--honey) 60%, transparent); }
+.hotspot--glow:hover, .hotspot--glow:focus-visible { background: color-mix(in oklab, var(--honey) 18%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--honey) 60%, transparent), 0 0 30px color-mix(in oklab, var(--honey) 60%, transparent); }
 .door-portal { border-radius: 50%; background: radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--honey) 70%, var(--paper)), var(--wood)); }
 .door-portal img { opacity: .92; }
 .door-leaf { border-radius: 50%; transform-origin: left center; backface-visibility: hidden; transition: none; box-shadow: inset -6px 0 12px color-mix(in oklab, var(--ink) 30%, transparent); }
@@ -621,13 +621,12 @@ body {
 .door-leaf--open { transform: rotateY(-100deg); }
 .hex-clip { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
 .plate-btn { border: 0; background: transparent; cursor: pointer; padding: 0; }
-.plate-food { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent); transition: transform .4s cubic-bezier(.2,.8,.2,1.2); }
-.plate-btn:hover .plate-food { transform: translate(-50%, -50%) scale(1.07) rotate(-3deg); }
+.plate-food { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent); transition: box-shadow .3s ease; }
+.plate-btn:hover .plate-food, .plate-btn:focus-visible .plate-food { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent), 0 0 0 .35cqw var(--honey); }
 .plate-tag { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 4px; padding: .1em .6em; font-family: var(--font-display); font-weight: 700; rotate: -2deg; }
-.jar-btn { border: 0; background: transparent; cursor: pointer; border-radius: 18%; transition: transform .35s cubic-bezier(.2,.8,.2,1.3); }
-.jar-btn:hover { transform: translate(-50%, -54%) rotate(-3deg) !important; }
-.jar-peek { width: 34%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--paper); opacity: 0; transition: opacity .3s; }
-.jar-btn:hover .jar-peek, .jar-btn:focus-visible .jar-peek { opacity: 1; }
+.jar-btn { border: 0; background: transparent; cursor: pointer; clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%); transition: background .3s ease; }
+.jar-btn:hover, .jar-btn:focus-visible { background: color-mix(in oklab, var(--honey) 16%, transparent); }
+.jar-peek { width: 26%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--paper); }
 .jar-open-img { animation: jarPop .5s cubic-bezier(.2,.8,.2,1.15); }
 @keyframes jarPop { from { opacity: 0; transform: scale(.6) translateY(30px); } }
 .lb-arrow { position: absolute; top: 50%; translate: 0 -50%; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font-size: 1.5rem; line-height: 1; }
@@ -676,3 +675,20 @@ body {
   .bee-wing, .bee-hover, .night-glow, .jar-open-img { animation: none !important; }
   .mobile-bee, .bee-bubble--fixed, .house-stacked .door-leaf { transition: none !important; }
 }
+
+/* ---- Interaction hints: one quiet, consistent marker for everything clickable ---- */
+.hint-pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 2.4cqw; height: 2.1cqw; min-width: 22px; min-height: 19px; font-size: max(1.05cqw, 10px); line-height: 1; color: var(--ink); background: var(--primary); clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); filter: drop-shadow(0 1px 0 var(--ink)); pointer-events: none; animation: hintBreath 3.6s ease-in-out infinite; translate: -50% -50%; }
+.hint-pin::before { content: ""; position: absolute; inset: 9%; clip-path: inherit; background: color-mix(in oklab, var(--paper) 30%, var(--primary)); z-index: -1; }
+@keyframes hintBreath { 0%, 70%, 100% { scale: 1; opacity: .9; } 82% { scale: 1.12; opacity: 1; } }
+.cat-zzz { position: absolute; font-family: var(--font-display); font-weight: 800; color: var(--ink); opacity: .7; pointer-events: none; animation: catZ 3.4s ease-in-out infinite; }
+@keyframes catZ { 0% { translate: 0 0; opacity: 0; } 30% { opacity: .75; } 100% { translate: 1.2cqw -2.4cqw; opacity: 0; } }
+.cat-bubble { position: absolute; z-index: 3; translate: -50% -100%; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px 14px 14px 3px; padding: .25em .7em; font-family: var(--font-display); font-weight: 700; font-size: max(1.1cqw, 12px); white-space: nowrap; pointer-events: none; animation: catPop .45s cubic-bezier(.2,.8,.2,1.3); }
+@keyframes catPop { from { scale: .6; opacity: 0; } to { scale: 1; opacity: 1; } }
+.cat-heart { position: absolute; pointer-events: none; font-size: max(1.3cqw, 14px); animation: catHeart 1.4s ease-out forwards; }
+@keyframes catHeart { from { translate: 0 0; opacity: 1; } to { translate: var(--dx, 0) -4cqw; opacity: 0; } }
+.corner-chip { color: var(--ink); background: color-mix(in oklab, var(--paper) 85%, transparent); border: 1.5px solid var(--ink); border-radius: 999px; backdrop-filter: blur(6px); box-shadow: 2px 3px 0 color-mix(in oklab, var(--ink) 25%, transparent); }
+.corner-chip:hover { background: var(--paper); }
+/* Viewers: the scene itself, blurred, fills everything behind the card */
+.scene-overlay { background: color-mix(in oklab, var(--ink) 35%, transparent) !important; backdrop-filter: blur(18px) saturate(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.1); }
+.blur-fill { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(28px) saturate(1.15); opacity: .85; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .hint-pin, .cat-zzz { animation: none !important; } }

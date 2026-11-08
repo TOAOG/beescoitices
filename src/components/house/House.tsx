@@ -36,8 +36,10 @@ const PLATES = [
   [50, 21.5], [34.3, 46.5], [66.2, 46.5], [22.2, 72], [50, 72.5], [78.3, 71.5],
 ] as const;
 const CUBBIES = [
-  [46.8, 13.5], [66.8, 18], [86.4, 13.5], [54.7, 40], [70, 45], [87, 40],
+  [60.4, 12.5], [73.9, 24.1], [87.4, 12.5], [60.4, 35.8], [73.9, 47.5], [87.4, 35.8],
 ] as const;
+// Sleeping cat in the kitchen (x, y in %).
+const CAT = [13.2, 87.5] as const;
 // Door of the porch (left, top, width, height in %).
 const DOOR = { l: 31.2, t: 9.2, w: 37.2, h: 58 };
 
@@ -60,6 +62,30 @@ const BEE_KEYS: [number, number, number][] = [
   [60, 74, 1.4],
   [72, 22, 1.1],
 ];
+
+/** Quiet, consistent marker for anything clickable inside an illustration. */
+function Hint({ x, y, icon = "✦" }: { x: number; y: number; icon?: string }) {
+  return (
+    <span aria-hidden className="hint-pin" style={{ left: `${x}%`, top: `${y}%` }}>
+      {icon}
+    </span>
+  );
+}
+
+/** The guide bee: the admin's PNG when provided, otherwise the drawn one. */
+function BeeArt({ image, className = "" }: { image?: string; className?: string }) {
+  if (image) return <img src={image} alt="" aria-hidden draggable={false} className={`${className} object-contain`} />;
+  return <BeeSprite className={className} />;
+}
+
+/** Blurred room illustration filling the screen behind viewers. */
+function SceneBackdrop({ src }: { src: string }) {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+      <img src={src} alt="" className="blur-fill" />
+    </div>
+  );
+}
 
 type Props = {
   c: SiteContent;
@@ -124,11 +150,18 @@ export function House(props: Props) {
       <ProductSheet c={props.c} t={props.t} index={product} setIndex={setProduct} whatsappIcon={props.whatsappIcon} />
       <JarLightbox c={props.c} t={props.t} index={jar} setIndex={setJar} />
       <Dialog open={recipeOpen} onOpenChange={setRecipeOpen}>
-        <DialogContent className="paper-sheet max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogContent
+          className="paper-sheet max-h-[85vh] max-w-2xl overflow-y-auto"
+          overlayClassName="scene-overlay"
+          backdrop={<SceneBackdrop src={kitchenSm} />}
+        >
           <DialogTitle className="font-display text-3xl text-ink">{props.t(props.c.aboutTitle)}</DialogTitle>
           <DialogDescription className="sr-only">{props.t("Caderno de receitas")}</DialogDescription>
           {props.c.aboutImage && (
-            <img src={props.c.aboutImage} alt="" className="mx-auto max-h-56 w-auto object-contain" />
+            <div className="relative mx-auto h-56 w-full overflow-hidden rounded-xl">
+              <img src={props.c.aboutImage} alt="" aria-hidden className="blur-fill" />
+              <img src={props.c.aboutImage} alt="" className="relative mx-auto h-full w-auto object-contain" />
+            </div>
           )}
           <p className="whitespace-pre-line text-base leading-relaxed text-ink sm:text-lg">{props.t(props.c.aboutText)}</p>
         </DialogContent>
@@ -154,16 +187,19 @@ function SceneBox({
   alt,
   cover,
   children,
+  imgStyle,
 }: {
   src: string;
   srcSm: string;
   alt: string;
   cover?: boolean;
   children?: ReactNode;
+  imgStyle?: CSSProperties;
 }) {
   return (
     <div className={`scene-box ${cover ? "scene-box--cover" : "relative w-full"}`}>
       <img
+        style={imgStyle}
         src={src}
         srcSet={`${srcSm} 860w, ${src} 1536w`}
         sizes={cover ? "max(100vw, 150vh)" : "100vw"}
@@ -208,16 +244,20 @@ function PorchArt({
     backgroundSize: `${(100 / DOOR.w) * 100}% ${(100 / DOOR.h) * 100}%`,
     backgroundPosition: `${(DOOR.l / (100 - DOOR.w)) * 100}% ${(DOOR.t / (100 - DOOR.h)) * 100}%`,
   };
+  const hole = `radial-gradient(ellipse ${DOOR.w / 2 - 0.4}% ${DOOR.h / 2 - 0.4}% at ${DOOR.l + DOOR.w / 2}% ${DOOR.t + DOOR.h / 2}%, transparent 98%, #000 100%)`;
+  const holeStyle: CSSProperties | undefined = cover ? { maskImage: hole, WebkitMaskImage: hole } : undefined;
   return (
-    <SceneBox src={porchImg} srcSm={porchSm} alt={t("Varanda da casa Beescoitices, com porta redonda e vitral de colmeia")} cover={cover}>
+    <SceneBox src={porchImg} srcSm={porchSm} alt={t("Varanda da casa Beescoitices, com porta redonda e vitral de colmeia")} cover={cover} imgStyle={holeStyle}>
       {/* the door: kitchen glimpse behind, leaf swings on its hinge */}
       <div
         className="absolute"
         style={{ left: `${DOOR.l}%`, top: `${DOOR.t}%`, width: `${DOOR.w}%`, height: `${DOOR.h}%`, perspective: "900px" }}
       >
-        <div className="door-portal absolute inset-0 overflow-hidden">
-          <img src={kitchenSm} alt="" aria-hidden className="h-full w-full object-cover" style={{ objectPosition: "45% 40%" }} />
-        </div>
+        {!cover && (
+          <div className="door-portal absolute inset-0 overflow-hidden">
+            <img src={kitchenSm} alt="" aria-hidden className="h-full w-full object-cover" style={{ objectPosition: "45% 40%" }} />
+          </div>
+        )}
         <div
           ref={doorRef}
           className={`door-leaf absolute inset-0 ${doorOpen ? "door-leaf--open" : ""}`}
@@ -230,6 +270,7 @@ function PorchArt({
           aria-label={t("Abrir a porta e entrar na cozinha")}
         />
       </div>
+      <Hint x={DOOR.l + DOOR.w * 0.82} y={DOOR.t + DOOR.h * 0.55} icon="🚪" />
       {/* hanging sign */}
       <div
         aria-hidden
@@ -248,6 +289,14 @@ function PorchArt({
 }
 
 function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?: boolean; openRecipe: () => void }) {
+  const [cat, setCat] = useState<{ n: number; line: string } | null>(null);
+  const catLines = ["Miau! 😺", "Prrrr… 💛", "Psiu, tô cochilando!", "Miau? Tem bolo? 🍰"];
+  useEffect(() => {
+    if (!cat) return;
+    const id = setTimeout(() => setCat(null), 2600);
+    return () => clearTimeout(id);
+  }, [cat]);
+  const pet = () => setCat((p) => ({ n: (p?.n ?? 0) + 1, line: catLines[((p?.n ?? -1) + 1) % catLines.length] }));
   return (
     <SceneBox src={kitchenImg} srcSm={kitchenSm} alt={t("Cozinha da vó com fogão a lenha, armário verde e caderno de receitas")} cover={cover}>
       {c.aboutImage && (
@@ -269,6 +318,32 @@ function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?:
         style={hot(84.1, 29.5, 6.4, 8)}
         aria-label={t("Ler o bilhete no armário")}
       />
+      <Hint x={92.5} y={65.5} icon="📖" />
+      <Hint x={87.6} y={25.6} icon="✦" />
+      {/* the sleeping cat */}
+      <button
+        type="button"
+        onClick={pet}
+        className="hotspot absolute rounded-[50%]"
+        style={hot(CAT[0], CAT[1], 17, 9)}
+        aria-label={t("Fazer carinho no gato")}
+      />
+      {!cat && (
+        <>
+          <span className="cat-zzz" style={{ left: `${CAT[0] + 3}%`, top: `${CAT[1] - 9}%`, fontSize: "1.3cqw" }} aria-hidden>z</span>
+          <span className="cat-zzz" style={{ left: `${CAT[0] + 4.4}%`, top: `${CAT[1] - 12}%`, fontSize: "1.7cqw", animationDelay: "1.2s" }} aria-hidden>z</span>
+        </>
+      )}
+      {cat && (
+        <span key={cat.n} aria-live="polite">
+          <span className="cat-bubble" style={{ left: `${CAT[0] + 2}%`, top: `${CAT[1] - 7}%` }}>{t(cat.line)}</span>
+          {[-1.5, 0.5, 2].map((dx, i) => (
+            <span key={i} aria-hidden className="cat-heart" style={{ left: `${CAT[0] + dx * 2}%`, top: `${CAT[1] - 4}%`, animationDelay: `${i * 0.18}s`, ["--dx" as string]: `${dx}cqw` }}>
+              {i === 1 ? "💛" : "❤️"}
+            </span>
+          ))}
+        </span>
+      )}
     </SceneBox>
   );
 }
@@ -294,6 +369,7 @@ function TableArt({ c, t, cover, openProduct }: { c: SiteContent; t: T; cover?: 
               loading="lazy"
               className="plate-food absolute left-1/2 top-1/2 h-[64%] w-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"
             />
+            <span aria-hidden className="hint-pin" style={{ left: "84%", top: "18%" }}>+</span>
             {cover && g.caption && (
               <span className="plate-tag absolute left-1/2 top-[96%] -translate-x-1/2 whitespace-nowrap" style={{ fontSize: "0.95cqw" }}>
                 {t(g.caption)}
@@ -323,13 +399,11 @@ function PantryArt({ c, t, cover, openJar }: { c: SiteContent; t: T; cover?: boo
             key={k}
             type="button"
             onClick={() => openJar(start)}
-            className="jar-btn hotspot--glow absolute"
-            style={hot(x, y, 15.5, 16)}
+            className="jar-btn absolute"
+            style={hot(x, y, 18, 15.6)}
             aria-label={`${t("Abrir pote")} ${k + 1} — ${t(c.carouselTitle)}`}
           >
-            <span className="jar-peek absolute bottom-[8%] left-1/2 -translate-x-1/2 overflow-hidden rounded-full">
-              <img src={c.carousel[start]} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </span>
+            <span aria-hidden className="hint-pin" style={{ left: "78%", top: "20%" }}>+</span>
           </button>
         );
       })}
