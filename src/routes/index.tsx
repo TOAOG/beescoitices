@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { buildWhatsappUrl, useSiteContent } from "@/lib/site-content";
 import Lenis from "lenis";
-import beeSilhouetteAsset from "@/assets/bee-silhouette.png.asset.json";
 import { CinematicIntro } from "@/components/CinematicIntro";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { Languages, Loader2 } from "lucide-react";
