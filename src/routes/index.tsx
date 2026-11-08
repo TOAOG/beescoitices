@@ -118,7 +118,7 @@ function HouseCorner({ progressRef }: { progressRef: RefObject<HTMLDivElement | 
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-ink/10">
-        <div ref={progressRef} className="h-full w-full origin-left bg-honey will-change-transform" style={{ transform: "scaleX(0)" }} />
+        <div ref={progressRef} className="h-full w-full origin-left bg-primary will-change-transform" style={{ transform: "scaleX(0)" }} />
       </div>
       <button
         type="button"
