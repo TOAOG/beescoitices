@@ -527,9 +527,9 @@ function StageHouse(p: SceneProps) {
 
       // Kitchen is behind the door all along (seen through it), farther away -> slower parallax.
       // 1 -> 2  The camera tilts down over the counter: kitchen pans up as the table rises in.
-      const k = pr < 1 ? 0 : clamp01(pr - 1);
-      const pan1 = smooth(clamp01(k / 0.8));
-      const near1 = smooth(clamp01((k - 0.45) / 0.55));
+      const kk = pr < 1 ? 0 : clamp01(pr - 1);
+      const pan1 = smooth(clamp01(kk / 0.8));
+      const near1 = smooth(clamp01((kk - 0.45) / 0.55));
       if (pr < 2) {
         const dolly = pr < 1 ? 1.6 - 0.6 * smooth(walk) : 1 + pan1 * 0.12;
         set(
