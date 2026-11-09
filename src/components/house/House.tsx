@@ -509,57 +509,66 @@ function StageHouse(p: SceneProps) {
       my = lerp(my, tmy, 0.06);
       const par = `translate3d(${-mx * 12}px, ${-my * 9}px, 0)`;
 
-      // Porch -> door opens -> camera flies through it
-      const open = smooth(clamp01((pr - 0.04) / 0.38));
-      if (L.door.current) L.door.current.style.transform = `rotateY(${-open * 108}deg)`;
-      const zoom = smooth(clamp01((pr - 0.28) / 0.72));
-      set(L.porch.current, `${par} scale(${1 + zoom * zoom * 5.5})`, 1 - clamp01((pr - 0.86) / 0.14));
-      set(L.vineL.current, `translate3d(${-zoom * 40 - mx * 30}vw, ${zoom * 10}vh, 0) scale(${1 + zoom * 2.5})`, 1 - clamp01((pr - 0.6) / 0.3));
-      set(L.vineR.current, `translate3d(${zoom * 40 - mx * 30}vw, ${zoom * 14}vh, 0) scale(${1 + zoom * 2.5})`, 1 - clamp01((pr - 0.6) / 0.3));
+      // One continuous camera: each layer lives only while the camera is near it.
+      const vis = (el: HTMLElement | null, on: boolean) => {
+        if (el) el.style.visibility = on ? "visible" : "hidden";
+      };
 
-      // Kitchen: revealed through the door, then camera tilts down to the table
+      // 0 -> 1  Porch: the door swings, the camera walks through the real doorway.
+      const open = smooth(clamp01(pr / 0.32));
+      if (L.door.current) L.door.current.style.transform = `rotateY(${-open * 112}deg)`;
+      const walk = clamp01((pr - 0.22) / 0.78);
+      const push = walk * walk * walk; // accelerate through the frame
       if (pr < 1) {
-        const a = clamp01((pr - 0.84) / 0.16);
-        set(L.kitchen.current, `${par} scale(${1.22 - 0.22 * smooth(clamp01((pr - 0.84) / 0.3))})`, a);
-      } else {
-        const x = smooth(clamp01(pr - 1));
+        set(L.porch.current, `${par} scale(${1 + push * 7.5})`, 1 - clamp01((pr - 0.9) / 0.1));
+      } else vis(L.porch.current, false);
+      set(L.vineL.current, `translate3d(${-push * 60 - mx * 30}vw, ${push * 12}vh, 0) scale(${1 + push * 3})`, 1 - clamp01((pr - 0.55) / 0.3));
+      set(L.vineR.current, `translate3d(${push * 60 - mx * 30}vw, ${push * 16}vh, 0) scale(${1 + push * 3})`, 1 - clamp01((pr - 0.55) / 0.3));
+
+      // Kitchen is behind the door all along (seen through it), farther away -> slower parallax.
+      // 1 -> 2  The camera tilts down over the counter: kitchen pans up as the table rises in.
+      const k = pr < 1 ? 0 : clamp01(pr - 1);
+      const pan1 = smooth(clamp01(k / 0.8));
+      const near1 = smooth(clamp01((k - 0.45) / 0.55));
+      if (pr < 2) {
+        const dolly = pr < 1 ? 1.6 - 0.6 * smooth(walk) : 1 + pan1 * 0.12;
         set(
           L.kitchen.current,
-          `${par} perspective(1400px) translateY(${-x * 16}%) rotateX(${x * 30}deg) scale(${1 + x * 0.7})`,
-          1 - clamp01((pr - 1.45) / 0.35),
+          `${par} perspective(1600px) translateY(${-pan1 * 100}%) rotateX(${pan1 * 18}deg) scale(${dolly})`,
+          1,
         );
-      }
-      const ch = clamp01((pr - 1.25) / 0.7);
+      } else vis(L.kitchen.current, false);
+      const ch = clamp01((pr - 1.2) / 0.7);
       set(L.chair.current, `translate3d(${-mx * 40}px, ${lerp(110, -130, ch)}vh, 0)`, ch > 0 && ch < 1 ? 1 : 0);
 
-      // Table: perspective shifts to an overhead view, then lateral pan to pantry
-      if (pr < 2) {
-        const b = smooth(clamp01((pr - 1.3) / 0.7));
-        set(
-          L.table.current,
-          `${par} perspective(1400px) translateY(${(1 - b) * 38}%) rotateX(${(1 - b) * 52}deg) scale(${1.3 - 0.3 * b})`,
-          clamp01((pr - 1.35) / 0.3),
-        );
-      } else {
-        const x = smooth(clamp01(pr - 2));
-        set(L.table.current, `${par} translateX(${-x * 80}%) scale(${1 - x * 0.1})`, 1 - clamp01((pr - 2.65) / 0.35));
-      }
-      const po = clamp01((pr - 2.15) / 0.7);
+      // Table arrives from below, flattening to the overhead view, then the camera leans in.
+      // 2 -> 3  Lateral dolly to the pantry; the camera rises from top-down back to eye level.
+      const lat = pr < 2 ? 0 : smooth(clamp01((pr - 2) / 0.85));
+      const bob = Math.sin(lat * Math.PI) * 0.08;
+      if (pr > 1 && pr < 3) {
+        const tr =
+          pr < 2
+            ? `${par} perspective(1600px) translateY(${(1 - pan1) * 100}%) rotateX(${-(1 - pan1) * 22}deg) scale(${0.96 + 0.06 * near1})`
+            : `${par} perspective(1600px) translateX(${-lat * 100}%) rotateY(${lat * 14}deg) scale(${1.02 - bob})`;
+        set(L.table.current, tr, 1);
+      } else vis(L.table.current, false);
+      const po = clamp01((pr - 2.1) / 0.7);
       set(L.post.current, `translate3d(${lerp(120, -60, po)}vw, 0, 0)`, po > 0 && po < 1 ? 1 : 0);
 
-      // Pantry: slides in, then camera leans in to the notebook on the drawer
-      if (pr < 3) {
-        const x = smooth(clamp01(pr - 2));
-        set(L.pantry.current, `${par} translateX(${(1 - x) * 80}%) scale(${0.9 + 0.1 * x})`, clamp01((pr - 2.15) / 0.3));
-      } else {
-        const y = smooth(clamp01(pr - 3));
-        set(L.pantry.current, `${par} scale(${1 + y * 1.8})`, 1 - clamp01((pr - 3.4) / 0.35));
-      }
-      const z = smooth(clamp01((pr - 3.3) / 0.7));
+      // 3 -> 4  Camera pushes in to the drawer, which opens into the notebook.
+      const dr = pr < 3 ? 0 : smooth(clamp01(pr - 3));
+      if (pr > 2 && pr < 4.01) {
+        const tr =
+          pr < 3
+            ? `${par} perspective(1600px) translateX(${(1 - lat) * 100}%) rotateY(${-(1 - lat) * 14}deg) scale(${1 - bob})`
+            : `${par} scale(${1 + dr * 2.4})`;
+        set(L.pantry.current, tr, 1 - clamp01((pr - 3.55) / 0.35));
+      } else vis(L.pantry.current, false);
+      const z = smooth(clamp01((pr - 3.25) / 0.75));
       set(
         L.notebook.current,
-        `translate3d(${-mx * 6}px, ${(1 - z) * 30 - my * 5}%, 0) rotate(${(1 - z) * -9}deg) scale(${0.42 + 0.58 * z})`,
-        clamp01((pr - 3.3) / 0.25),
+        `translate3d(${-mx * 6}px, ${(1 - z) * 40 - my * 5}%, 0) rotate(${(1 - z) * -7}deg) scale(${0.35 + 0.65 * z})`,
+        clamp01((pr - 3.3) / 0.3),
       );
 
       // Active room + "settled" state
@@ -670,10 +679,10 @@ function StageHouse(p: SceneProps) {
         <div ref={L.table} className={`scene-layer ${active === 2 ? "" : "pointer-events-none"}`} style={{ opacity: 0, visibility: "hidden" }}>
           <TableArt c={c} t={t} cover openProduct={p.openProduct} />
         </div>
-        <div ref={L.kitchen} className={`scene-layer ${active === 1 ? "" : "pointer-events-none"}`} style={{ opacity: 0, visibility: "hidden", transformOrigin: "50% 80%" }}>
+        <div ref={L.kitchen} className={`scene-layer ${active === 1 ? "" : "pointer-events-none"}`} style={{ transformOrigin: "50% 45%" }}>
           <KitchenArt c={c} t={t} cover openRecipe={p.openRecipe} />
         </div>
-        <div ref={L.porch} className={`scene-layer ${active === 0 ? "" : "pointer-events-none"}`} style={{ transformOrigin: "50% 40%" }}>
+        <div ref={L.porch} className={`scene-layer ${active === 0 ? "" : "pointer-events-none"}`} style={{ transformOrigin: `${DOOR.l + DOOR.w / 2}% ${DOOR.t + DOOR.h / 2}%` }}>
           <PorchArt c={c} t={t} cover onEnter={() => goToRef.current(1)} doorRef={L.door} />
         </div>
 
@@ -690,6 +699,7 @@ function StageHouse(p: SceneProps) {
             <h1 className="mt-2 font-display text-5xl font-black leading-none tracking-tight text-ink">
               <span className="text-honey-ink">Bee</span>scoitices
             </h1>
+            {c.heroTitle && <p className="mt-2 font-display text-lg italic leading-snug text-ink">{t(c.heroTitle)}</p>}
             <p className="mt-3 text-sm leading-relaxed text-ink/80">{t(c.heroSubtitle)}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button asChild className="gap-2 rounded-full">
@@ -751,7 +761,7 @@ function StageHouse(p: SceneProps) {
           aria-label={t("Abelhinha guia — clique para receber carinho")}
         >
           <div ref={L.beeFlip} className="h-full w-full transition-transform duration-500">
-            <BeeSprite className="h-full w-full drop-shadow-md" />
+            <BeeArt image={c.beeImage} className="h-full w-full drop-shadow-md" />
           </div>
           <span className={`bee-bubble ${settled ? "bee-bubble--on" : ""}`} aria-live="polite">
             {t(BUBBLES[active] ?? "")}
@@ -761,7 +771,7 @@ function StageHouse(p: SceneProps) {
         <button
           type="button"
           onClick={() => smoothScrollTo(trackTop() + N * seg() + window.innerHeight)}
-          className="absolute right-6 top-20 z-30 rounded-full border border-ink/30 bg-paper/80 px-3 py-1 text-xs font-bold text-ink backdrop-blur hover:bg-paper"
+          className="absolute right-[5.5rem] top-4 z-30 rounded-full border border-ink/30 bg-paper/80 px-3 py-1 text-xs font-bold text-ink backdrop-blur hover:bg-paper"
         >
           {t("Pular passeio")} ⤓
         </button>
@@ -832,6 +842,7 @@ function StackedHouse(p: SceneProps) {
             <h1 className="mt-2 font-display text-5xl font-black leading-none tracking-tight text-ink">
               <span className="text-honey-ink">Bee</span>scoitices
             </h1>
+            {c.heroTitle && <p className="mt-2 font-display text-lg italic leading-snug text-ink">{t(c.heroTitle)}</p>}
             <p className="mt-3 text-sm leading-relaxed text-ink/80">{t(c.heroSubtitle)}</p>
             <div className="mt-5 flex flex-col gap-2">
               <Button asChild size="lg" className="gap-2 rounded-full">
@@ -901,7 +912,7 @@ function StackedHouse(p: SceneProps) {
         </div>
       </section>
 
-      <MobileBee t={t} active={active} />
+      <MobileBee t={t} active={active} image={c.beeImage} />
     </div>
   );
 }
@@ -920,7 +931,7 @@ const MOBILE_BEE = [
   [72, 18], [14, 30], [70, 26], [16, 34], [74, 20],
 ] as const;
 
-function MobileBee({ t, active }: { t: T; active: number }) {
+function MobileBee({ t, active, image }: { t: T; active: number; image?: string }) {
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number; e: string }[]>([]);
   const [talk, setTalk] = useState(true);
   useEffect(() => {
@@ -950,7 +961,7 @@ function MobileBee({ t, active }: { t: T; active: number }) {
         style={{ left: `${x}vw`, top: `${y}vh`, transform: `scaleX(${x < 50 ? 1 : -1})` }}
         aria-label={t("Abelhinha guia — clique para receber carinho")}
       >
-        <BeeSprite className="bee-hover h-full w-full drop-shadow" />
+        <BeeArt image={image} className="bee-hover h-full w-full drop-shadow" />
       </button>
       <span
         className={`bee-bubble bee-bubble--fixed ${talk ? "bee-bubble--on" : ""}`}
@@ -1072,6 +1083,8 @@ function ProductSheet({
     <Dialog open={!!g} onOpenChange={(o) => !o && setIndex(null)}>
       <DialogContent
         className="paper-sheet max-h-[90vh] max-w-3xl overflow-y-auto p-0"
+        overlayClassName="scene-overlay"
+        backdrop={<SceneBackdrop src={tableSm} />}
         onKeyDown={(e) => {
           if (index === null || n < 2) return;
           if (e.key === "ArrowRight") setIndex((index + 1) % n);
@@ -1081,8 +1094,9 @@ function ProductSheet({
         {g && (
           <div className="grid md:grid-cols-2">
             <div className="relative p-4 md:p-6">
-              <div className="catalog-photo overflow-hidden">
-                <img src={g.src} alt={t(g.caption)} className="aspect-square w-full object-cover" />
+              <div className="catalog-photo relative overflow-hidden">
+                <img src={g.src} alt="" aria-hidden className="blur-fill" />
+                <img src={g.src} alt={t(g.caption)} className="relative aspect-square w-full object-contain" />
               </div>
             </div>
             <div className="flex flex-col p-6 pt-0 md:pl-0 md:pt-8">
@@ -1127,6 +1141,8 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
     <Dialog open={!!src} onOpenChange={(o) => !o && setIndex(null)}>
       <DialogContent
         className="paper-sheet max-h-[92vh] max-w-4xl overflow-y-auto"
+        overlayClassName="scene-overlay"
+        backdrop={<SceneBackdrop src={pantrySm} />}
         onKeyDown={(e) => {
           if (index === null || n < 2) return;
           if (e.key === "ArrowRight") setIndex((index + 1) % n);
@@ -1138,8 +1154,9 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
           {t("Imagem")} {(index ?? 0) + 1} / {n}
         </DialogDescription>
         {src && (
-          <div className="jar-open relative">
-            <img key={src} src={src} alt={`${t(c.carouselTitle)} ${(index ?? 0) + 1}`} className="jar-open-img mx-auto max-h-[62vh] w-auto rounded-xl object-contain" />
+          <div className="jar-open relative overflow-hidden rounded-xl">
+            <img src={src} alt="" aria-hidden className="blur-fill" />
+            <img key={src} src={src} alt={`${t(c.carouselTitle)} ${(index ?? 0) + 1}`} className="jar-open-img relative mx-auto max-h-[62vh] w-auto object-contain" />
             {n > 1 && (
               <>
                 <button type="button" className="lb-arrow left-1" onClick={() => setIndex(((index ?? 0) - 1 + n) % n)} aria-label={t("Anterior")}>‹</button>
