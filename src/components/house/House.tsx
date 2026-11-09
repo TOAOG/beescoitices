@@ -63,12 +63,33 @@ const BEE_KEYS: [number, number, number][] = [
   [72, 22, 1.1],
 ];
 
-/** Quiet, consistent marker for anything clickable inside an illustration. */
-function Hint({ x, y, icon = "✦" }: { x: number; y: number; icon?: string }) {
+/** A playful object in the illustration: tap it and it answers with a bubble + emojis. */
+function Fun({ t, x, y, w, h, label, lines, emojis, children }: {
+  t: T; x: number; y: number; w: number; h: number; label: string; lines: string[]; emojis: string[]; children?: (active: boolean) => ReactNode;
+}) {
+  const [s, setS] = useState<{ n: number; line: string } | null>(null);
+  useEffect(() => {
+    if (!s) return;
+    const id = setTimeout(() => setS(null), 2600);
+    return () => clearTimeout(id);
+  }, [s]);
+  const tap = () => setS((p) => { const n = (p?.n ?? -1) + 1; return { n, line: lines[n % lines.length] }; });
+  const top = y - h / 2;
   return (
-    <span aria-hidden className="hint-pin" style={{ left: `${x}%`, top: `${y}%` }}>
-      {icon}
-    </span>
+    <>
+      <button type="button" onClick={tap} className="hotspot fun-spot absolute rounded-[50%]" style={hot(x, y, w, h)} aria-label={t(label)} />
+      {children?.(!!s)}
+      {s && (
+        <span key={s.n} aria-live="polite">
+          <span className="cat-bubble" style={{ left: `${x}%`, top: `${top}%` }}>{t(s.line)}</span>
+          {[-1.5, 0.5, 2].map((dx, i) => (
+            <span key={i} aria-hidden className="cat-heart" style={{ left: `${x + dx * 2}%`, top: `${top + 3}%`, animationDelay: `${i * 0.18}s`, ["--dx" as string]: `${dx}cqw` }}>
+              {emojis[i % emojis.length]}
+            </span>
+          ))}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -270,7 +291,10 @@ function PorchArt({
           aria-label={t("Abrir a porta e entrar na cozinha")}
         />
       </div>
-      <Hint x={DOOR.l + DOOR.w * 0.82} y={DOOR.t + DOOR.h * 0.55} icon="🚪" />
+      <Fun t={t} x={21.5} y={72} w={7} h={9} label="Dar oi para o passarinho" lines={["Piu piu! 🎶", "Bom dia! ☀️", "Vim pelas migalhas 🍪"]} emojis={["🎵", "🎶", "🪶"]} />
+      <Fun t={t} x={83.7} y={69} w={9} h={14} label="Espiar a moringa da abelha" lines={["Água fresquinha 💧", "Bzz! Moro aqui 🐝", "Com mel fica melhor 🍯"]} emojis={["💧", "🐝", "🍯"]} />
+      <Fun t={t} x={77} y={50} w={13} h={13} label="Cheirar os gerânios" lines={["Hmm, que cheirinho! 🌸", "Atchim! 🤧", "A vó rega todo dia 🌿"]} emojis={["🌸", "🌺", "🦋"]} />
+      <Fun t={t} x={77.3} y={32.8} w={13} h={18} label="Bater na janela" lines={["Toc toc! 🪟", "Tem alguém em casa? 👀", "Cheiro de bolo saindo! 🍰"]} emojis={["✨", "🍰", "👀"]} />
       {/* hanging sign */}
       <div
         aria-hidden
@@ -289,12 +313,7 @@ function PorchArt({
 }
 
 function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?: boolean; openRecipe: () => void }) {
-  const [cat, setCat] = useState<{ n: number; line: string } | null>(null);
-  const catLines = ["Miau! 😺", "Prrrr… 💛", "Psiu, tô cochilando!", "Miau? Tem bolo? 🍰"];
-  useEffect(() => {
-    if (!cat) return;
-    const id = setTimeout(() => setCat(null), 2600);
-    return () => clearTimeout(id);
+  return () => clearTimeout(id);
   }, [cat]);
   const pet = () => setCat((p) => ({ n: (p?.n ?? 0) + 1, line: catLines[((p?.n ?? -1) + 1) % catLines.length] }));
   return (
@@ -318,32 +337,19 @@ function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?:
         style={hot(84.1, 29.5, 6.4, 8)}
         aria-label={t("Ler o bilhete no armário")}
       />
-      <Hint x={92.5} y={65.5} icon="📖" />
-      <Hint x={87.6} y={25.6} icon="✦" />
-      {/* the sleeping cat */}
-      <button
-        type="button"
-        onClick={pet}
-        className="hotspot absolute rounded-[50%]"
-        style={hot(CAT[0], CAT[1], 17, 9)}
-        aria-label={t("Fazer carinho no gato")}
-      />
-      {!cat && (
-        <>
-          <span className="cat-zzz" style={{ left: `${CAT[0] + 3}%`, top: `${CAT[1] - 9}%`, fontSize: "1.3cqw" }} aria-hidden>z</span>
-          <span className="cat-zzz" style={{ left: `${CAT[0] + 4.4}%`, top: `${CAT[1] - 12}%`, fontSize: "1.7cqw", animationDelay: "1.2s" }} aria-hidden>z</span>
-        </>
-      )}
-      {cat && (
-        <span key={cat.n} aria-live="polite">
-          <span className="cat-bubble" style={{ left: `${CAT[0] + 2}%`, top: `${CAT[1] - 7}%` }}>{t(cat.line)}</span>
-          {[-1.5, 0.5, 2].map((dx, i) => (
-            <span key={i} aria-hidden className="cat-heart" style={{ left: `${CAT[0] + dx * 2}%`, top: `${CAT[1] - 4}%`, animationDelay: `${i * 0.18}s`, ["--dx" as string]: `${dx}cqw` }}>
-              {i === 1 ? "💛" : "❤️"}
-            </span>
-          ))}
-        </span>
-      )}
+      <Fun t={t} x={CAT[0]} y={CAT[1]} w={17} h={9} label="Fazer carinho no gato" lines={["Miau! 😺", "Prrrr… 💛", "Psiu, tô cochilando!", "Miau? Tem bolo? 🍰"]} emojis={["❤️", "💛", "❤️"]}>
+        {(on) => !on && (
+          <>
+            <span className="cat-zzz" style={{ left: `${CAT[0] + 3}%`, top: `${CAT[1] - 9}%`, fontSize: "1.3cqw" }} aria-hidden>z</span>
+            <span className="cat-zzz" style={{ left: `${CAT[0] + 4.4}%`, top: `${CAT[1] - 12}%`, fontSize: "1.7cqw", animationDelay: "1.2s" }} aria-hidden>z</span>
+          </>
+        )}
+      </Fun>
+      <Fun t={t} x={37} y={16} w={22} h={18} label="Bater nas panelas" lines={["Plim! Plom! 🎶", "Hora do almoço! 🍲", "Brilhando de limpas ✨"]} emojis={["🎶", "🥁", "✨"]} />
+      <Fun t={t} x={26.7} y={44} w={11} h={10} label="Destampar a panela" lines={["Cuidado, tá quente! 🔥", "Sopa da vó 🍲", "Tsss… 💨"]} emojis={["💨", "♨️", "🔥"]} />
+      <Fun t={t} x={42} y={69.5} w={9} h={7} label="Mexer nos ovos" lines={["Ovinhos do quintal 🐔", "Cuidado pra não quebrar! 🥚", "Cocoricó! 🐓"]} emojis={["🐣", "🥚", "🐔"]} />
+      <Fun t={t} x={89.5} y={50} w={11} h={14} label="Cheirar as margaridas" lines={["Bem-me-quer… 🌼", "Malmequer… 🌼", "Bem-me-quer! 💛"]} emojis={["🌼", "🐝", "🌼"]} />
+      <Fun t={t} x={7} y={21} w={11} h={22} label="Mexer na planta" lines={["Ei, faz cócegas! 🌿", "Tô crescendo! 🌱", "Me rega, vó 💧"]} emojis={["🍃", "🌱", "🍃"]} />
     </SceneBox>
   );
 }
@@ -369,7 +375,6 @@ function TableArt({ c, t, cover, openProduct }: { c: SiteContent; t: T; cover?: 
               loading="lazy"
               className="plate-food absolute left-1/2 top-1/2 h-[64%] w-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"
             />
-            <span aria-hidden className="hint-pin" style={{ left: "84%", top: "18%" }}>+</span>
             {cover && g.caption && (
               <span className="plate-tag absolute left-1/2 top-[96%] -translate-x-1/2 whitespace-nowrap" style={{ fontSize: "0.95cqw" }}>
                 {t(g.caption)}
@@ -402,11 +407,13 @@ function PantryArt({ c, t, cover, openJar }: { c: SiteContent; t: T; cover?: boo
             className="jar-btn absolute"
             style={hot(x, y, 18, 15.6)}
             aria-label={`${t("Abrir pote")} ${k + 1} — ${t(c.carouselTitle)}`}
-          >
-            <span aria-hidden className="hint-pin" style={{ left: "78%", top: "20%" }}>+</span>
-          </button>
+          />
         );
       })}
+      <Fun t={t} x={8.7} y={85} w={12} h={18} label="Fazer carinho no gato" lines={["Miau? Tem pote pra mim? 😺", "Prrrr… 💛", "Tô de olho no mel 👀"]} emojis={["❤️", "🐾", "💛"]} />
+      <Fun t={t} x={75} y={74} w={13} h={8} label="Pegar um limão" lines={["Azedinho! 🍋", "Vira limonada 🥤", "Bolo de limão? 🍰"]} emojis={["🍋", "💦", "🍋"]} />
+      <Fun t={t} x={11.6} y={28} w={9} h={30} label="Cheirar as ervas secas" lines={["Alecrim e lavanda 🌿", "Pra chá da tarde ☕", "Atchim! 🤧"]} emojis={["🌿", "☕", "🍃"]} />
+      <Fun t={t} x={60} y={70} w={10} h={14} label="Cheirar as flores do jarro" lines={["Flores do quintal 🌼", "Hmm, que cheiro! 🌸"]} emojis={["🌼", "🦋", "🌸"]} />
     </SceneBox>
   );
 }
