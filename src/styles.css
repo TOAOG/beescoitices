@@ -677,8 +677,8 @@ body {
 }
 
 /* ---- Interaction hints: one quiet, consistent marker for everything clickable ---- */
-.hint-pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 2.4cqw; height: 2.1cqw; min-width: 22px; min-height: 19px; font-size: max(1.05cqw, 10px); line-height: 1; color: var(--ink); background: var(--primary); clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); filter: drop-shadow(0 1px 0 var(--ink)); pointer-events: none; animation: hintBreath 3.6s ease-in-out infinite; translate: -50% -50%; }
-.hint-pin::before { content: ""; position: absolute; inset: 9%; clip-path: inherit; background: color-mix(in oklab, var(--paper) 30%, var(--primary)); z-index: -1; }
+
+
 @keyframes hintBreath { 0%, 70%, 100% { scale: 1; opacity: .9; } 82% { scale: 1.12; opacity: 1; } }
 .cat-zzz { position: absolute; font-family: var(--font-display); font-weight: 800; color: var(--ink); opacity: .7; pointer-events: none; animation: catZ 3.4s ease-in-out infinite; }
 @keyframes catZ { 0% { translate: 0 0; opacity: 0; } 30% { opacity: .75; } 100% { translate: 1.2cqw -2.4cqw; opacity: 0; } }
@@ -691,4 +691,5 @@ body {
 /* Viewers: the scene itself, blurred, fills everything behind the card */
 .scene-overlay { background: color-mix(in oklab, var(--ink) 35%, transparent) !important; backdrop-filter: blur(18px) saturate(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.1); }
 .blur-fill { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(28px) saturate(1.15); opacity: .85; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .hint-pin, .cat-zzz { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cat-zzz { animation: none !important; } }
+.fun-spot { transition: background .3s ease; } .fun-spot:hover { background: color-mix(in oklab, var(--honey) 14%, transparent); }
