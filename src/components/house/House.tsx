@@ -313,9 +313,6 @@ function PorchArt({
 }
 
 function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?: boolean; openRecipe: () => void }) {
-  return () => clearTimeout(id);
-  }, [cat]);
-  const pet = () => setCat((p) => ({ n: (p?.n ?? 0) + 1, line: catLines[((p?.n ?? -1) + 1) % catLines.length] }));
   return (
     <SceneBox src={kitchenImg} srcSm={kitchenSm} alt={t("Cozinha da vó com fogão a lenha, armário verde e caderno de receitas")} cover={cover}>
       {c.aboutImage && (
