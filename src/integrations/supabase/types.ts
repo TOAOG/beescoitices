@@ -16,17 +16,18 @@ export type Database = {
     Tables: {
       site_content: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          content?: Json
+          content?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
