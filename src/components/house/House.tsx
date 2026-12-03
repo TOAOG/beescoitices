@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { SiteContent } from "@/lib/site-content";
 import { smoothScrollTo } from "@/lib/scroll";
 import { BeeSprite } from "./BeeSprite";
+import { HOUSE, passageAt, passagesFrom, turn, type Heading, type RoomId } from "./navigation";
 import porchImg from "@/assets/house/porch.webp";
 import porchSm from "@/assets/house/porch-sm.webp";
 import kitchenImg from "@/assets/house/kitchen.webp";
@@ -117,13 +118,18 @@ type Props = {
 };
 
 function useHouseMode() {
-  const [mode, setMode] = useState<"stacked" | "stage">("stacked");
+  const [mode, setMode] = useState<"stacked" | "stage" | "explore">("explore");
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
-    const upd = () => setMode(mq.matches ? "stage" : "stacked");
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const upd = () => setMode(!wide.matches ? "explore" : calm.matches ? "stacked" : "stage");
     upd();
-    mq.addEventListener("change", upd);
-    return () => mq.removeEventListener("change", upd);
+    wide.addEventListener("change", upd);
+    calm.addEventListener("change", upd);
+    return () => {
+      wide.removeEventListener("change", upd);
+      calm.removeEventListener("change", upd);
+    };
   }, []);
   return mode;
 }
@@ -137,6 +143,11 @@ export function House(props: Props) {
   const goToRef = useRef<(i: number) => void>(() => {});
 
   const goTo = useCallback((i: number) => goToRef.current(i), []);
+  const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
+  useEffect(() => {
+    setVisited((v) => (v.has(active) ? v : new Set(v).add(active)));
+  }, [active]);
+  const paused = product !== null || jar !== null || recipeOpen;
   const dialogs = {
     openProduct: setProduct,
     openJar: setJar,
@@ -151,21 +162,23 @@ export function House(props: Props) {
       >
         {props.t("Pular a casa e ir para o rodapé")}
       </a>
-      {mode === "stage" ? (
+      {mode === "explore" ? (
+        <ExploreHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} paused={paused} visited={visited} />
+      ) : mode === "stage" ? (
         <StageHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
       ) : (
         <StackedHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
       )}
       <NightHouse t={props.t} />
-      <HiveMenu t={props.t} active={active} goTo={goTo} />
+      <HiveMenu t={props.t} active={active} goTo={goTo} visited={visited} />
       <a
         href={props.wa}
         target="_blank"
         rel="noopener noreferrer"
-        className="order-pill fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold sm:text-base"
+        className={`order-pill fixed right-5 z-40 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold sm:text-base ${mode === "explore" ? "explore-corner h-14 w-14 justify-center !px-0" : "bottom-5"}`}
       >
         {props.whatsappIcon("h-5 w-5")}
-        {props.t("Encomendar")}
+        <span className={mode === "explore" ? "sr-only" : ""}>{props.t("Encomendar")}</span>
       </a>
 
       <ProductSheet c={props.c} t={props.t} index={product} setIndex={setProduct} whatsappIcon={props.whatsappIcon} />
@@ -935,15 +948,17 @@ const MOBILE_BEE = [
   [72, 18], [14, 30], [70, 26], [16, 34], [74, 20],
 ] as const;
 
-function MobileBee({ t, active, image }: { t: T; active: number; image?: string }) {
+function MobileBee({ t, active, image, pos, line, contained }: { t: T; active: number; image?: string; pos?: readonly [number, number]; line?: string; contained?: boolean }) {
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number; e: string }[]>([]);
   const [talk, setTalk] = useState(true);
   useEffect(() => {
     setTalk(true);
     const id = setTimeout(() => setTalk(false), 4200);
     return () => clearTimeout(id);
-  }, [active]);
-  const [x, y] = MOBILE_BEE[active] ?? MOBILE_BEE[0];
+  }, [active, line]);
+  const [x, y] = pos ?? MOBILE_BEE[active] ?? MOBILE_BEE[0];
+  const u = contained ? "%" : "vw";
+  const v = contained ? "%" : "vh";
   const onClick = (e: React.MouseEvent) => {
     const emojis = ["❤️", "💛", "🍯", "💖", "🐝"];
     const items = Array.from({ length: 7 }, (_, i) => ({
@@ -961,18 +976,18 @@ function MobileBee({ t, active, image }: { t: T; active: number; image?: string 
       <button
         type="button"
         onClick={onClick}
-        className="mobile-bee fixed z-30 h-14 w-16 border-0 bg-transparent p-0"
-        style={{ left: `${x}vw`, top: `${y}vh`, transform: `scaleX(${x < 50 ? 1 : -1})` }}
+        className={`mobile-bee ${contained ? "absolute" : "fixed"} z-30 h-14 w-16 border-0 bg-transparent p-0`}
+        style={{ left: `${x}${u}`, top: `${y}${v}`, transform: `scaleX(${x < 50 ? 1 : -1})` }}
         aria-label={t("Abelhinha guia — clique para receber carinho")}
       >
         <BeeArt image={image} className="bee-hover h-full w-full drop-shadow" />
       </button>
       <span
-        className={`bee-bubble bee-bubble--fixed ${talk ? "bee-bubble--on" : ""}`}
-        style={{ left: `${Math.min(x, 52)}vw`, top: `calc(${y}vh + 3.8rem)` }}
+        className={`bee-bubble bee-bubble--fixed ${contained ? "!absolute" : ""} ${talk ? "bee-bubble--on" : ""}`}
+        style={{ left: `${Math.min(x, 52)}${u}`, top: `calc(${y}${v} + 3.8rem)` }}
         aria-live="polite"
       >
-        {t(BUBBLES[active] ?? "")}
+        {t(line ?? BUBBLES[active] ?? "")}
       </span>
       {bursts.map((b) => (
         <span key={b.id} className="bee-burst pointer-events-none fixed z-[101] text-2xl" style={{ left: b.x, top: b.y }}>
@@ -1002,7 +1017,7 @@ function NightHouse({ t }: { t: T }) {
   );
 }
 
-function HiveMenu({ t, active, goTo }: { t: T; active: number; goTo: (i: number) => void }) {
+function HiveMenu({ t, active, goTo, visited }: { t: T; active: number; goTo: (i: number) => void; visited: Set<number> }) {
   const [open, setOpen] = useState(false);
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
@@ -1021,13 +1036,14 @@ function HiveMenu({ t, active, goTo }: { t: T; active: number; goTo: (i: number)
     }
   };
   return (
-    <div className="fixed bottom-5 left-5 z-40" onKeyDown={onKey}>
+    <div className="hive-dock fixed bottom-5 left-5 z-40" onKeyDown={onKey}>
       <nav
         aria-label={t("Mapa da casa")}
         className={`hive-map absolute bottom-16 left-0 ${open ? "hive-map--open" : ""}`}
         aria-hidden={!open}
       >
         <p className="mb-2 font-display text-sm font-bold text-ink">{t("Mapa da casa")}</p>
+        <p className="mb-2 text-[0.65rem] text-ink/70">{t("Toque num cômodo para ir direto. ✦ = ainda não visitado")}</p>
         <ul className="hive-grid">
           {ROOMS.map((r, i) => (
             <li key={r.id}>
@@ -1042,10 +1058,11 @@ function HiveMenu({ t, active, goTo }: { t: T; active: number; goTo: (i: number)
                   goTo(i);
                   setOpen(false);
                 }}
-                className={`hive-cell ${active === i ? "hive-cell--on" : ""}`}
+                className={`hive-cell ${active === i ? "hive-cell--on" : visited.has(i) ? "hive-cell--seen" : "hive-cell--new"}`}
               >
                 <span aria-hidden className="text-lg">{r.icon}</span>
                 <span className="text-[0.65rem] font-bold leading-tight">{t(r.label)}</span>
+                <span className="sr-only">{active === i ? t("(você está aqui)") : visited.has(i) ? t("(já visitado)") : t("(ainda não explorado)")}</span>
               </button>
             </li>
           ))}
@@ -1186,5 +1203,269 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* ------------------------ Mobile: first-person explore -------------------- */
+
+const roomIndex = (id: RoomId) => ROOMS.findIndex((r) => r.id === id);
+const BEE_AT: Record<Heading, [number, number]> = { left: [74, 14], center: [12, 16], right: [14, 14] };
+
+function useReducedMotion() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const upd = () => setR(mq.matches);
+    upd();
+    mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
+  return r;
+}
+
+type Phase = "idle" | "out" | "in";
+
+function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> }) {
+  const { c, t, wa, whatsappIcon, setActive, goToRef, paused, visited } = p;
+  const reduced = useReducedMotion();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 390, h: 640 });
+  const [room, setRoom] = useState<RoomId>("top");
+  const [heading, setHeading] = useState<Heading>("center");
+  const [history, setHistory] = useState<{ room: RoomId; heading: Heading }[]>([]);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [origin, setOrigin] = useState("50% 50%");
+  const [bump, setBump] = useState<"" | "l" | "r" | "f">("");
+  const [line, setLine] = useState(BUBBLES[0]);
+  const busy = phase !== "idle";
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => e && setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => setActive(roomIndex(room)), [room, setActive]);
+
+  // The art keeps its 3:2 shape at full height (never cropped vertically); the
+  // camera looks left/right across it. A small extra zoom gives wide screens room to turn.
+  const artH = size.h;
+  const artW = Math.max(artH * 1.5, size.w * 1.22);
+  const artHH = artW / 1.5;
+  const range = Math.max(0, artW - size.w);
+  const focus = HOUSE[room].focus[heading] ?? 50;
+  const offX = Math.min(range, Math.max(0, (focus / 100) * artW - size.w / 2));
+  const offY = (artHH - artH) / 2;
+
+  const go = useCallback(
+    (to: RoomId, enter: Heading, at: [number, number] | null, push = true) => {
+      if (busy) return;
+      const isNew = !visited.has(roomIndex(to));
+      const label = ROOMS[roomIndex(to)]?.label ?? "";
+      const arrive = () => {
+        if (push) setHistory((h) => [...h, { room, heading }]);
+        setRoom(to);
+        setHeading(enter);
+        setLine(isNew ? `Oba, cômodo novo: ${label}!` : BUBBLES[roomIndex(to)] ?? "");
+      };
+      if (reduced) return arrive();
+      setOrigin(at ? `${at[0]}% ${at[1]}%` : "50% 50%");
+      setPhase("out");
+      setTimeout(() => {
+        arrive();
+        setPhase("in");
+        setTimeout(() => setPhase("idle"), 650);
+      }, 620);
+    },
+    [busy, reduced, room, heading, visited],
+  );
+
+  useEffect(() => {
+    goToRef.current = (i: number) => {
+      const id = ROOMS[i]?.id as RoomId | undefined;
+      if (id && id !== room) go(id, "center", null);
+    };
+  });
+
+  const nudge = (k: "l" | "r" | "f") => {
+    setBump(k);
+    setTimeout(() => setBump(""), 420);
+  };
+  const look = (dir: -1 | 1) => {
+    if (busy || paused) return;
+    const h = turn(room, heading, dir);
+    if (!h) {
+      nudge(dir < 0 ? "l" : "r");
+      setLine("Desse lado é só parede 🧱");
+      return;
+    }
+    setHeading(h);
+    const ps = passageAt(room, h);
+    setLine(ps ? `${ps.via} → ${ROOMS[roomIndex(ps.to)]?.label}` : "Hmm, nada de passagem por aqui.");
+  };
+  const ahead = passageAt(room, heading);
+  const forward = () => {
+    if (busy || paused) return;
+    if (!ahead) {
+      nudge("f");
+      setLine("Não tem passagem nessa direção. Olhe pros lados!");
+      return;
+    }
+    go(ahead.to, ahead.enter, ahead.at);
+  };
+  const back = () => {
+    const prev = history[history.length - 1];
+    if (!prev || busy) return;
+    setHistory((h) => h.slice(0, -1));
+    go(prev.room, prev.heading, null, false);
+  };
+
+  // Keyboard, while the house is on screen and no viewer is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (paused || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("[role=dialog]")) return;
+      const r = boxRef.current?.getBoundingClientRect();
+      if (!r || r.bottom < 100 || r.top > window.innerHeight - 100) return;
+      if ((e.target as HTMLElement | null)?.closest("input, textarea, select")) return;
+      if (e.key === "ArrowLeft") look(-1);
+      else if (e.key === "ArrowRight") look(1);
+      else if (e.key === "ArrowUp") forward();
+      else if (e.key === "Backspace") back();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // Horizontal swipe = turn the head. Vertical stays native (page scroll to the footer).
+  const sw = useRef<{ x: number; y: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => (sw.current = { x: e.clientX, y: e.clientY });
+  const onUp = (e: React.PointerEvent) => {
+    const s = sw.current;
+    sw.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) look(dx > 0 ? -1 : 1);
+  };
+
+  const cam =
+    phase === "out"
+      ? `translate3d(${-offX}px, ${-offY}px, 0) scale(1.7)`
+      : `translate3d(${-offX}px, ${-offY}px, 0)`;
+  const roomName = t(ROOMS[roomIndex(room)]?.label ?? "");
+  const [bx, by] = BEE_AT[heading];
+
+  return (
+    <section
+      id="casa"
+      aria-label={t("Casa ilustrada — explore com as setas")}
+      className="explore relative flex h-[100svh] flex-col overflow-hidden"
+    >
+      {ROOMS.map((r) => (
+        <span key={r.id} id={r.id} aria-hidden className="pointer-events-none absolute left-0 top-0" />
+      ))}
+      <div
+        ref={boxRef}
+        className={`explore-view relative min-h-0 flex-1 overflow-hidden ${bump ? `explore-bump--${bump}` : ""}`}
+        style={{ touchAction: "pan-y" }}
+        onPointerDown={onDown}
+        onPointerUp={onUp}
+        onPointerCancel={() => (sw.current = null)}
+        inert={paused || undefined}
+      >
+        <div
+          className={`explore-cam ${phase === "in" ? "explore-cam--in" : ""} ${phase === "out" ? "explore-cam--out" : ""}`}
+          style={{ width: artW, height: artHH, transform: cam, transformOrigin: `${offX + size.w / 2}px ${offY + artH / 2}px` }}
+        >
+          <div className="explore-breathe h-full w-full" style={{ transformOrigin: origin }}>
+            {room === "top" && <PorchArt c={c} t={t} onEnter={() => go("sobre", "center", [50, 38])} doorOpen={phase === "out"} />}
+            {room === "sobre" && <KitchenArt c={c} t={t} openRecipe={p.openRecipe} />}
+            {room === "galeria" && <TableArt c={c} t={t} cover openProduct={p.openProduct} />}
+            {room === "delicias" && <PantryArt c={c} t={t} openJar={p.openJar} />}
+            {room === "contato" && (
+              <div className="notebook-desk h-full w-full" />
+            )}
+          </div>
+        </div>
+        {/* near layer: passes faster than the room when the head turns (parallax) */}
+        {room === "top" && (
+          <>
+            <div aria-hidden className="fg-vine fg-vine--l explore-fg pointer-events-none absolute -left-6 bottom-0 h-[55%] w-[34%]" style={{ transform: `translateX(${-offX * 0.35}px)` }} />
+            <div aria-hidden className="fg-vine fg-vine--r explore-fg pointer-events-none absolute -right-6 bottom-0 h-[45%] w-[30%]" style={{ transform: `translateX(${(range - offX) * 0.35}px)` }} />
+          </>
+        )}
+        {room === "contato" && (
+          <div className="absolute inset-0 overflow-y-auto overscroll-contain px-3 pb-6 pt-16" style={{ touchAction: "pan-y" }}>
+            <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
+          </div>
+        )}
+
+        {/* where am I */}
+        <div className="absolute inset-x-3 top-3 z-20 flex items-start gap-2 pr-16">
+          <span className="corner-chip px-3 py-1.5 font-display text-sm font-bold">
+            {ROOMS[roomIndex(room)]?.icon} {roomName}
+          </span>
+          {history.length > 0 && (
+            <button type="button" onClick={back} className="corner-chip px-3 py-1.5 text-xs font-extrabold">
+              ↩ {t("Voltar")}
+            </button>
+          )}
+        </div>
+        {room === "delicias" && c.carousel.length > 0 && (
+          <button type="button" onClick={() => p.openJar(0)} className="tag-btn absolute bottom-3 left-1/2 z-20 -translate-x-1/2">
+            🫙 {t("Ver todas")}
+          </button>
+        )}
+        {room === "top" && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+            <div className="paper-card pointer-events-auto max-w-sm px-4 py-3 text-center">
+              <h1 className="font-display text-3xl font-black leading-none text-ink">
+                <span className="text-honey-ink">Bee</span>scoitices
+              </h1>
+              {c.heroTitle && <p className="mt-1 font-display text-sm italic text-ink">{t(c.heroTitle)}</p>}
+              <p className="sr-only">{t(c.heroSubtitle)}</p>
+            </div>
+          </div>
+        )}
+        {room === "sobre" && <p className="sr-only">{t(c.aboutTitle)}: {t(c.aboutText)}</p>}
+
+        <MobileBee t={t} active={roomIndex(room)} image={c.beeImage} pos={[bx, by]} line={line} contained />
+      </div>
+
+      {/* walking controls: a paper strip at the bottom, out of the art's way */}
+      <div className="explore-controls relative z-30 flex shrink-0 items-center justify-center gap-3" inert={paused || undefined}>
+        <button type="button" onClick={() => look(-1)} disabled={busy} className="walk-btn" aria-label={t("Olhar para a esquerda")}>
+          <ArrowGlyph dir="l" />
+        </button>
+        <button
+          type="button"
+          onClick={forward}
+          disabled={busy}
+          className={`walk-btn walk-btn--go ${ahead ? "" : "walk-btn--blocked"}`}
+          aria-label={ahead ? `${t(ahead.via)} — ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : t("Não há passagem nessa direção")}
+        >
+          <span aria-hidden className="walk-steps">👣</span>
+          <span className="walk-label">{ahead ? t(ROOMS[roomIndex(ahead.to)]?.label ?? "") : "—"}</span>
+        </button>
+        <button type="button" onClick={() => look(1)} disabled={busy} className="walk-btn" aria-label={t("Olhar para a direita")}>
+          <ArrowGlyph dir="r" />
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {t("Você está em")}: {roomName}. {ahead ? `${t(ahead.via)}: ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : ""}
+      </p>
+          </section>
+  );
+}
+
+/** Hand-drawn looking arrow (wobbly stroke, like ink on paper). */
+function ArrowGlyph({ dir }: { dir: "l" | "r" }) {
+  return (
+    <svg viewBox="0 0 40 40" className="h-7 w-7" aria-hidden style={{ transform: dir === "l" ? "scaleX(-1)" : undefined }}>
+      <path d="M7 21c7-.6 15-1.4 23-.6M22 11.5c3.4 3 6.4 6 8.6 8.9-2.6 3-5.4 6-8.8 8.6" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
