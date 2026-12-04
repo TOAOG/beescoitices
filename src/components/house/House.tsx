@@ -497,7 +497,12 @@ function StageHouse(p: SceneProps) {
   const seg = () => window.innerHeight * SEG_VH;
 
   useEffect(() => {
-    goToRef.current = (i: number) => smoothScrollTo(trackTop() + i * seg() + 2);
+    goToRef.current = (i: number) => {
+      // Non-adjacent rooms: cut close to the destination, then let the camera finish the move.
+      const cur = activeRef.current;
+      if (Math.abs(i - cur) > 1) smoothScrollTo(trackTop() + (i - Math.sign(i - cur) * 0.6) * seg(), true);
+      smoothScrollTo(trackTop() + i * seg() + 2);
+    };
   });
 
   useEffect(() => {
@@ -642,6 +647,15 @@ function StageHouse(p: SceneProps) {
       const top = trackTop();
       const end = top + N * seg();
       if (window.scrollY < top - 10 || window.scrollY > end + 10) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const id = ROOMS[activeRef.current]?.id as RoomId;
+        const ps = passagesFrom(id).find((x) => x.heading === (e.key === "ArrowLeft" ? "left" : "right"));
+        if (ps) {
+          e.preventDefault();
+          goToRef.current(ROOMS.findIndex((r) => r.id === ps.to));
+        }
+        return;
+      }
       const fwd = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
       const back = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
       if (!fwd && !back) return;
@@ -785,6 +799,16 @@ function StageHouse(p: SceneProps) {
           </span>
         </button>
 
+        {/* Passages from this room (same graph as mobile): free, non-linear paths */}
+        <nav aria-label={t("Passagens deste cômodo")} className={`stage-panel ${settled ? "stage-panel--on" : ""} bottom-6 left-1/2 flex -translate-x-1/2 gap-2`}>
+          {passagesFrom(ROOMS[active]?.id as RoomId).map((ps) => (
+            <button key={ps.to + ps.heading} type="button" className="tag-btn whitespace-nowrap" onClick={() => goToRef.current(ROOMS.findIndex((r) => r.id === ps.to))}>
+              {ps.heading === "left" ? "← " : ps.heading === "right" ? "" : "↑ "}
+              {t(ROOMS.find((r) => r.id === ps.to)?.label ?? "")}
+              {ps.heading === "right" ? " →" : ""}
+            </button>
+          ))}
+        </nav>
         <button
           type="button"
           onClick={() => smoothScrollTo(trackTop() + N * seg() + window.innerHeight)}
@@ -1209,7 +1233,7 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
 /* ------------------------ Mobile: first-person explore -------------------- */
 
 const roomIndex = (id: RoomId) => ROOMS.findIndex((r) => r.id === id);
-const BEE_AT: Record<Heading, [number, number]> = { left: [74, 14], center: [12, 16], right: [14, 14] };
+const BEE_AT: Record<Heading, [number, number]> = { left: [66, 7], center: [44, 7], right: [22, 7] };
 
 function useReducedMotion() {
   const [r, setR] = useState(false);
@@ -1383,7 +1407,7 @@ function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> })
           <div className="explore-breathe h-full w-full" style={{ transformOrigin: origin }}>
             {room === "top" && <PorchArt c={c} t={t} onEnter={() => go("sobre", "center", [50, 38])} doorOpen={phase === "out"} />}
             {room === "sobre" && <KitchenArt c={c} t={t} openRecipe={p.openRecipe} />}
-            {room === "galeria" && <TableArt c={c} t={t} cover openProduct={p.openProduct} />}
+            {room === "galeria" && <TableArt c={c} t={t} openProduct={p.openProduct} />}
             {room === "delicias" && <PantryArt c={c} t={t} openJar={p.openJar} />}
             {room === "contato" && (
               <div className="notebook-desk h-full w-full" />
@@ -1421,7 +1445,7 @@ function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> })
         )}
         {room === "top" && (
           <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
-            <div className="paper-card pointer-events-auto max-w-sm px-4 py-3 text-center">
+            <div className="explore-hero paper-card pointer-events-auto max-w-sm px-4 py-3 text-center">
               <h1 className="font-display text-3xl font-black leading-none text-ink">
                 <span className="text-honey-ink">Bee</span>scoitices
               </h1>
@@ -1432,7 +1456,7 @@ function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> })
         )}
         {room === "sobre" && <p className="sr-only">{t(c.aboutTitle)}: {t(c.aboutText)}</p>}
 
-        <MobileBee t={t} active={roomIndex(room)} image={c.beeImage} pos={[bx, by]} line={line} contained />
+        {room !== "contato" && <MobileBee t={t} active={roomIndex(room)} image={c.beeImage} pos={[bx, by]} line={line} contained />}
       </div>
 
       {/* walking controls: a paper strip at the bottom, out of the art's way */}
