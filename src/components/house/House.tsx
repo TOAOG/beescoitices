@@ -163,7 +163,11 @@ export function House(props: Props) {
         {props.t("Pular a casa e ir para o rodapé")}
       </a>
       {mode === "explore" ? (
-        <ExploreHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} paused={paused} visited={visited} />
+        <>
+          <ExploreHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} paused={paused} visited={visited} />
+          {/* Scrolling past the explorer walks the same house as on desktop, ending at the farewell. */}
+          <ScrollTour {...props} {...dialogs} />
+        </>
       ) : mode === "stage" ? (
         <StageHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
       ) : (
@@ -470,8 +474,14 @@ function Notebook({ c, t, wa, whatsappIcon }: Pick<Props, "c" | "t" | "wa" | "wh
 
 /* ----------------------------- Desktop stage ------------------------------ */
 
-function StageHouse(p: SceneProps) {
-  const { c, t, wa, whatsappIcon, active, setActive, goToRef } = p;
+function ScrollTour(p: Props & Pick<SceneProps, "openProduct" | "openJar" | "openRecipe">) {
+  const [active, setActive] = useState(0);
+  const goToRef = useRef<(i: number) => void>(() => {});
+  return <StageHouse {...p} active={active} setActive={setActive} goToRef={goToRef} secondary />;
+}
+
+function StageHouse(p: SceneProps & { secondary?: boolean }) {
+  const { c, t, wa, whatsappIcon, active, setActive, goToRef, secondary } = p;
   const trackRef = useRef<HTMLDivElement>(null);
   const L = {
     porch: useRef<HTMLDivElement>(null),
@@ -692,7 +702,7 @@ function StageHouse(p: SceneProps) {
       {ROOMS.map((room, i) => (
         <div
           key={room.id}
-          id={room.id}
+          id={secondary ? undefined : room.id}
           aria-hidden
           className="pointer-events-none absolute inset-x-0"
           style={{ top: `${i * SEG_VH * 100}vh`, height: `${SEG_VH * 100}vh` }}
@@ -809,13 +819,13 @@ function StageHouse(p: SceneProps) {
             </button>
           ))}
         </nav>
-        <button
+        {!secondary && <button
           type="button"
           onClick={() => smoothScrollTo(trackTop() + N * seg() + window.innerHeight)}
           className="absolute right-[5.5rem] top-4 z-30 rounded-full border border-ink/30 bg-paper/80 px-3 py-1 text-xs font-bold text-ink backdrop-blur hover:bg-paper"
         >
           {t("Pular passeio")} ⤓
-        </button>
+        </button>}
         <p className="sr-only" aria-live="polite">
           {t("Você está em")}: {t(ROOMS[active]?.label ?? "")}
         </p>
@@ -1026,7 +1036,7 @@ function MobileBee({ t, active, image, pos, line, contained }: { t: T; active: n
 
 function NightHouse({ t }: { t: T }) {
   return (
-    <section aria-label={t("A casa à noite")} className="night-house relative overflow-hidden">
+    <section id="despedida" aria-label={t("A casa à noite")} className="night-house relative overflow-hidden">
       <div className="relative mx-auto aspect-[3/2] max-h-[80vh] w-full max-w-6xl">
         <img src={porchSm} srcSet={`${porchSm} 860w, ${porchImg} 1536w`} sizes="100vw" alt="" aria-hidden loading="lazy" className="night-img absolute inset-0 h-full w-full object-cover" />
         <span className="night-glow" style={{ left: "19.5%", top: "33.6%" }} />
@@ -1330,8 +1340,14 @@ function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> })
     setLine(ps ? `${ps.via} → ${ROOMS[roomIndex(ps.to)]?.label}` : "Hmm, nada de passagem por aqui.");
   };
   const ahead = passageAt(room, heading);
+  const farewell = room === "contato";
   const forward = () => {
     if (busy || paused) return;
+    if (farewell) {
+      const el = document.getElementById("despedida");
+      if (el) smoothScrollTo(el.getBoundingClientRect().top + window.scrollY, true);
+      return;
+    }
     if (!ahead) {
       nudge("f");
       setLine("Não tem passagem nessa direção. Olhe pros lados!");
@@ -1468,11 +1484,11 @@ function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> })
           type="button"
           onClick={forward}
           disabled={busy}
-          className={`walk-btn walk-btn--go ${ahead ? "" : "walk-btn--blocked"}`}
-          aria-label={ahead ? `${t(ahead.via)} — ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : t("Não há passagem nessa direção")}
+          className={`walk-btn walk-btn--go ${ahead || farewell ? "" : "walk-btn--blocked"}`}
+          aria-label={farewell ? t("Sair da casa — Volte sempre") : ahead ? `${t(ahead.via)} — ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : t("Não há passagem nessa direção")}
         >
           <span aria-hidden className="walk-steps">👣</span>
-          <span className="walk-label">{ahead ? t(ROOMS[roomIndex(ahead.to)]?.label ?? "") : "—"}</span>
+          <span className="walk-label">{farewell ? t("Sair") : ahead ? t(ROOMS[roomIndex(ahead.to)]?.label ?? "") : "—"}</span>
         </button>
         <button type="button" onClick={() => look(1)} disabled={busy} className="walk-btn" aria-label={t("Olhar para a direita")}>
           <ArrowGlyph dir="r" />

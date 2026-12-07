@@ -2,3 +2,4 @@
 - Room connections live only in `src/components/house/navigation.ts` (passages per heading, all matching real doors/chairs/drawers in the art); desktop arrows/signposts and mobile controls both read it. Why: one non-linear graph for both platforms.
 - Hotspots over illustrations use % coordinates of the 3:2 art plus `cqw` sizes inside `.scene-box`; changing an illustration requires re-measuring those coordinates.
 - `html, body` use `overflow-x: clip` (not hidden) so `position: sticky` keeps working.
+- Mobile (<1024px): `ExploreHouse` is followed by a secondary `StageHouse` (`ScrollTour`, no room ids, no skip button) so scrolling down walks the house like desktop; the farewell `NightHouse` (#despedida) comes only after it, and the notebook's forward button exits to it. Why: the farewell is reachable only at the end of either tour.
