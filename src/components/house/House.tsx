@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { SiteContent } from "@/lib/site-content";
 import { smoothScrollTo } from "@/lib/scroll";
 import { BeeSprite } from "./BeeSprite";
-import { HOUSE, passageAt, passagesFrom, turn, type Heading, type RoomId } from "./navigation";
+import { HOUSE, headingsOf, passageAt, passagesFrom, turn, type Heading, type RoomId } from "./navigation";
 import porchImg from "@/assets/house/porch.webp";
 import porchSm from "@/assets/house/porch-sm.webp";
 import kitchenImg from "@/assets/house/kitchen.webp";
@@ -118,11 +118,11 @@ type Props = {
 };
 
 function useHouseMode() {
-  const [mode, setMode] = useState<"stacked" | "stage" | "explore">("explore");
+  const [mode, setMode] = useState<"stacked" | "stage" | "stage-mobile">("stage-mobile");
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const upd = () => setMode(!wide.matches ? "explore" : calm.matches ? "stacked" : "stage");
+    const upd = () => setMode(calm.matches ? "stacked" : wide.matches ? "stage" : "stage-mobile");
     upd();
     wide.addEventListener("change", upd);
     calm.addEventListener("change", upd);
@@ -147,7 +147,6 @@ export function House(props: Props) {
   useEffect(() => {
     setVisited((v) => (v.has(active) ? v : new Set(v).add(active)));
   }, [active]);
-  const paused = product !== null || jar !== null || recipeOpen;
   const dialogs = {
     openProduct: setProduct,
     openJar: setJar,
@@ -162,27 +161,21 @@ export function House(props: Props) {
       >
         {props.t("Pular a casa e ir para o rodapé")}
       </a>
-      {mode === "explore" ? (
-        <>
-          <ExploreHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} paused={paused} visited={visited} />
-          {/* Scrolling past the explorer walks the same house as on desktop, ending at the farewell. */}
-          <ScrollTour {...props} {...dialogs} />
-        </>
-      ) : mode === "stage" ? (
-        <StageHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
-      ) : (
+      {mode === "stacked" ? (
         <StackedHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} />
+      ) : (
+        <StageHouse {...props} {...dialogs} active={active} setActive={setActive} goToRef={goToRef} mobile={mode === "stage-mobile"} />
       )}
-      <NightHouse t={props.t} />
+      <NightHouse t={props.t} image={props.c.housePorchImage} />
       <HiveMenu t={props.t} active={active} goTo={goTo} visited={visited} />
       <a
         href={props.wa}
         target="_blank"
         rel="noopener noreferrer"
-        className={`order-pill fixed right-5 z-40 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold sm:text-base ${mode === "explore" ? "explore-corner h-14 w-14 justify-center !px-0" : "bottom-5"}`}
+        className={`order-pill fixed right-5 z-40 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold sm:text-base ${mode === "stage-mobile" ? "explore-corner h-14 w-14 justify-center !px-0" : "bottom-5"}`}
       >
         {props.whatsappIcon("h-5 w-5")}
-        <span className={mode === "explore" ? "sr-only" : ""}>{props.t("Encomendar")}</span>
+        <span className={mode === "stage-mobile" ? "sr-only" : ""}>{props.t("Encomendar")}</span>
       </a>
 
       <ProductSheet c={props.c} t={props.t} index={product} setIndex={setProduct} whatsappIcon={props.whatsappIcon} />
@@ -191,7 +184,7 @@ export function House(props: Props) {
         <DialogContent
           className="paper-sheet max-h-[85vh] max-w-2xl overflow-y-auto"
           overlayClassName="scene-overlay"
-          backdrop={<SceneBackdrop src={kitchenSm} />}
+          backdrop={<SceneBackdrop src={props.c.houseKitchenImage || kitchenSm} />}
         >
           <DialogTitle className="font-display text-3xl text-ink">{props.t(props.c.aboutTitle)}</DialogTitle>
           <DialogDescription className="sr-only">{props.t("Caderno de receitas")}</DialogDescription>
@@ -239,7 +232,7 @@ function SceneBox({
       <img
         style={imgStyle}
         src={src}
-        srcSet={`${srcSm} 860w, ${src} 1536w`}
+        srcSet={src === srcSm ? undefined : `${srcSm} 860w, ${src} 1536w`}
         sizes={cover ? "max(100vw, 150vh)" : "100vw"}
         alt={alt}
         loading={cover ? "eager" : "lazy"}
@@ -277,15 +270,18 @@ function PorchArt({
   doorRef?: React.RefObject<HTMLDivElement | null>;
   doorOpen?: boolean;
 }) {
+  const porchSrc = c.housePorchImage || porchImg;
+  const porchSmall = c.housePorchImage || porchSm;
+  const kitchenPortal = c.houseKitchenImage || kitchenSm;
   const doorBg: CSSProperties = {
-    backgroundImage: `url(${porchImg})`,
+    backgroundImage: `url(${porchSrc})`,
     backgroundSize: `${(100 / DOOR.w) * 100}% ${(100 / DOOR.h) * 100}%`,
     backgroundPosition: `${(DOOR.l / (100 - DOOR.w)) * 100}% ${(DOOR.t / (100 - DOOR.h)) * 100}%`,
   };
   const hole = `radial-gradient(ellipse ${DOOR.w / 2 - 0.4}% ${DOOR.h / 2 - 0.4}% at ${DOOR.l + DOOR.w / 2}% ${DOOR.t + DOOR.h / 2}%, transparent 98%, #000 100%)`;
   const holeStyle: CSSProperties | undefined = cover ? { maskImage: hole, WebkitMaskImage: hole } : undefined;
   return (
-    <SceneBox src={porchImg} srcSm={porchSm} alt={t("Varanda da casa Beescoitices, com porta redonda e vitral de colmeia")} cover={cover} imgStyle={holeStyle}>
+    <SceneBox src={porchSrc} srcSm={porchSmall} alt={t("Varanda da casa Beescoitices, com porta redonda e vitral de colmeia")} cover={cover} imgStyle={holeStyle}>
       {/* the door: kitchen glimpse behind, leaf swings on its hinge */}
       <div
         className="absolute"
@@ -293,7 +289,7 @@ function PorchArt({
       >
         {!cover && (
           <div className="door-portal absolute inset-0 overflow-hidden">
-            <img src={kitchenSm} alt="" aria-hidden className="h-full w-full object-cover" style={{ objectPosition: "45% 40%" }} />
+            <img src={kitchenPortal} alt="" aria-hidden className="h-full w-full object-cover" style={{ objectPosition: "45% 40%" }} />
           </div>
         )}
         <div
@@ -331,7 +327,7 @@ function PorchArt({
 
 function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?: boolean; openRecipe: () => void }) {
   return (
-    <SceneBox src={kitchenImg} srcSm={kitchenSm} alt={t("Cozinha da vó com fogão a lenha, armário verde e caderno de receitas")} cover={cover}>
+    <SceneBox src={c.houseKitchenImage || kitchenImg} srcSm={c.houseKitchenImage || kitchenSm} alt={t("Cozinha da vó com fogão a lenha, armário verde e caderno de receitas")} cover={cover}>
       {c.aboutImage && (
         <div className="absolute grid place-items-center overflow-hidden bg-paper" style={hot(68.3, 14.6, 5.4, 7.2)}>
           <img src={c.aboutImage} alt="" aria-hidden className="h-full w-full object-contain p-[0.3cqw]" />
@@ -370,7 +366,7 @@ function KitchenArt({ c, t, cover, openRecipe }: { c: SiteContent; t: T; cover?:
 
 function TableArt({ c, t, cover, openProduct }: { c: SiteContent; t: T; cover?: boolean; openProduct: (i: number) => void }) {
   return (
-    <SceneBox src={tableImg} srcSm={tableSm} alt={t("Mesa vista de cima com toalha xadrez e pratos")} cover={cover}>
+    <SceneBox src={c.houseTableImage || tableImg} srcSm={c.houseTableImage || tableSm} alt={t("Mesa vista de cima com toalha xadrez e pratos")} cover={cover}>
       {PLATES.map(([x, y], i) => {
         const g = c.gallery[i];
         if (!g) return null;
@@ -409,7 +405,7 @@ function jarStart(k: number, n: number) {
 function PantryArt({ c, t, cover, openJar }: { c: SiteContent; t: T; cover?: boolean; openJar: (i: number) => void }) {
   const n = c.carousel.length;
   return (
-    <SceneBox src={pantryImg} srcSm={pantrySm} alt={t("Despensa com prateleiras hexagonais cheias de potes")} cover={cover}>
+    <SceneBox src={c.housePantryImage || pantryImg} srcSm={c.housePantryImage || pantrySm} alt={t("Despensa com prateleiras hexagonais cheias de potes")} cover={cover}>
       {CUBBIES.map(([x, y], k) => {
         const start = jarStart(k, n);
         if (start < 0) return null;
@@ -472,16 +468,10 @@ function Notebook({ c, t, wa, whatsappIcon }: Pick<Props, "c" | "t" | "wa" | "wh
   );
 }
 
-/* ----------------------------- Desktop stage ------------------------------ */
+/* --------------------- Shared cinematic stage (all screens) --------------------- */
 
-function ScrollTour(p: Props & Pick<SceneProps, "openProduct" | "openJar" | "openRecipe">) {
-  const [active, setActive] = useState(0);
-  const goToRef = useRef<(i: number) => void>(() => {});
-  return <StageHouse {...p} active={active} setActive={setActive} goToRef={goToRef} secondary />;
-}
-
-function StageHouse(p: SceneProps & { secondary?: boolean }) {
-  const { c, t, wa, whatsappIcon, active, setActive, goToRef, secondary } = p;
+function StageHouse(p: SceneProps & { mobile?: boolean }) {
+  const { c, t, wa, whatsappIcon, active, setActive, goToRef, mobile = false } = p;
   const trackRef = useRef<HTMLDivElement>(null);
   const L = {
     porch: useRef<HTMLDivElement>(null),
@@ -695,6 +685,52 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
     setTimeout(() => setBursts((b) => b.filter((x) => !items.some((n) => n.id === x.id))), 1500);
   };
 
+  // On phones these controls and the page scroll drive this same stage. There is
+  // no second house below: turning/walking simply chooses where the camera goes.
+  const [mobileHeading, setMobileHeading] = useState<Heading>("center");
+  const [mobileLine, setMobileLine] = useState("");
+  const mobileHistory = useRef<number[]>([]);
+  const mobileRoom = (ROOMS[active]?.id ?? "top") as RoomId;
+  const mobileAhead = passageAt(mobileRoom, mobileHeading);
+
+  useEffect(() => {
+    if (!mobile) return;
+    const id = (ROOMS[activeRef.current]?.id ?? "top") as RoomId;
+    const first = passagesFrom(id)[0]?.heading ?? headingsOf(id)[0] ?? "center";
+    setMobileHeading(HOUSE[id].passages.center ? "center" : first);
+    setMobileLine("");
+  }, [active, mobile]);
+
+  const mobileGo = (i: number) => {
+    if (i < 0 || i > N || i === activeRef.current) return;
+    mobileHistory.current.push(activeRef.current);
+    goToRef.current(i);
+  };
+  const mobileLook = (dir: -1 | 1) => {
+    const next = turn(mobileRoom, mobileHeading, dir);
+    if (!next) {
+      setMobileLine("Desse lado é só parede 🧱");
+      return;
+    }
+    setMobileHeading(next);
+    const passage = passageAt(mobileRoom, next);
+    setMobileLine(passage ? `${passage.via} → ${ROOMS[roomIndex(passage.to)]?.label ?? ""}` : "Hmm, nada de passagem por aqui.");
+  };
+  const mobileForward = () => {
+    if (!settled) return;
+    if (activeRef.current >= N) {
+      const el = document.getElementById("despedida");
+      if (el) smoothScrollTo(el.getBoundingClientRect().top + window.scrollY);
+      return;
+    }
+    if (mobileAhead) mobileGo(roomIndex(mobileAhead.to));
+    else setMobileLine("Não tem passagem nessa direção. Olhe pros lados!");
+  };
+  const mobileBack = () => {
+    const previous = mobileHistory.current.pop();
+    if (previous !== undefined) goToRef.current(previous);
+  };
+
   const panel = (i: number) => (active === i && settled ? "stage-panel stage-panel--on" : "stage-panel");
 
   return (
@@ -702,13 +738,13 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
       {ROOMS.map((room, i) => (
         <div
           key={room.id}
-          id={secondary ? undefined : room.id}
+          id={room.id}
           aria-hidden
           className="pointer-events-none absolute inset-x-0"
           style={{ top: `${i * SEG_VH * 100}vh`, height: `${SEG_VH * 100}vh` }}
         />
       ))}
-      <div className="house-stage sticky top-0 h-screen overflow-hidden">
+      <div className={`house-stage sticky top-0 h-screen overflow-hidden ${mobile ? "house-stage--mobile" : ""}`}>
         <div ref={L.notebook} className="scene-layer notebook-desk grid place-items-center px-10 pt-16" style={{ opacity: 0, visibility: "hidden" }}>
           <div className={active === 4 ? "" : "pointer-events-none"}>
             <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
@@ -724,7 +760,7 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
           <KitchenArt c={c} t={t} cover openRecipe={p.openRecipe} />
         </div>
         <div ref={L.porch} className={`scene-layer ${active === 0 ? "" : "pointer-events-none"}`} style={{ transformOrigin: `${DOOR.l + DOOR.w / 2}% ${DOOR.t + DOOR.h / 2}%` }}>
-          <PorchArt c={c} t={t} cover onEnter={() => goToRef.current(1)} doorRef={L.door} />
+          <PorchArt c={c} t={t} cover onEnter={() => mobile ? mobileGo(1) : goToRef.current(1)} doorRef={L.door} />
         </div>
 
         {/* Foreground objects passing in front of the camera */}
@@ -733,8 +769,21 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
         <div ref={L.chair} aria-hidden className="fg-chair pointer-events-none absolute left-[8vw] top-0 h-[90vh] w-[38vw]" style={{ visibility: "hidden" }} />
         <div ref={L.post} aria-hidden className="fg-post pointer-events-none absolute inset-y-0 left-0 w-[14vw]" style={{ visibility: "hidden" }} />
 
+        {mobile && (
+          <div className="absolute inset-x-3 top-3 z-30 flex items-center gap-2 pr-16">
+            <span className="corner-chip px-3 py-1.5 font-display text-sm font-bold">
+              {ROOMS[active]?.icon} {t(ROOMS[active]?.label ?? "")}
+            </span>
+            {mobileHistory.current.length > 0 && (
+              <button type="button" onClick={mobileBack} className="corner-chip px-3 py-1.5 text-xs font-extrabold">
+                ↩ {t("Voltar")}
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Room panels */}
-        <div className={`${panel(0)} left-10 bottom-10 max-w-md`}>
+        <div className={`${panel(0)} stage-panel--hero left-10 bottom-10 max-w-md`}>
           <div className="paper-card p-6">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-rust">{t("🍪 Um mundo de delícias te espera!")}</p>
             <h1 className="mt-2 font-display text-5xl font-black leading-none tracking-tight text-ink">
@@ -749,7 +798,7 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
                   {t(c.heroCta)}
                 </a>
               </Button>
-              <Button variant="outline" className="rounded-full border-ink/40 bg-paper" onClick={() => goToRef.current(1)}>
+              <Button variant="outline" className="rounded-full border-ink/40 bg-paper" onClick={() => mobile ? mobileGo(1) : goToRef.current(1)}>
                 {t("Entrar na casa")} ↓
               </Button>
             </div>
@@ -804,13 +853,13 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
           <div ref={L.beeFlip} className="h-full w-full transition-transform duration-500">
             <BeeArt image={c.beeImage} className="h-full w-full drop-shadow-md" />
           </div>
-          <span className={`bee-bubble ${settled ? "bee-bubble--on" : ""}`} aria-live="polite">
-            {t(BUBBLES[active] ?? "")}
+          <span className={`bee-bubble ${settled ? "bee-bubble--on" : ""} ${mobile && (active === 0 || active === N) ? "mobile-bee-bubble--quiet" : ""}`} aria-live="polite">
+            {t(mobile ? mobileLine || (BUBBLES[active] ?? "") : BUBBLES[active] ?? "")}
           </span>
         </button>
 
         {/* Passages from this room (same graph as mobile): free, non-linear paths */}
-        <nav aria-label={t("Passagens deste cômodo")} className={`stage-panel ${settled ? "stage-panel--on" : ""} bottom-6 left-1/2 flex -translate-x-1/2 gap-2`}>
+        <nav aria-label={t("Passagens deste cômodo")} className={`stage-panel stage-passages ${settled ? "stage-panel--on" : ""} bottom-6 left-1/2 flex -translate-x-1/2 gap-2`}>
           {passagesFrom(ROOMS[active]?.id as RoomId).map((ps) => (
             <button key={ps.to + ps.heading} type="button" className="tag-btn whitespace-nowrap" onClick={() => goToRef.current(ROOMS.findIndex((r) => r.id === ps.to))}>
               {ps.heading === "left" ? "← " : ps.heading === "right" ? "" : "↑ "}
@@ -819,7 +868,27 @@ function StageHouse(p: SceneProps & { secondary?: boolean }) {
             </button>
           ))}
         </nav>
-        {!secondary && <button
+        {mobile && (
+          <div className="house-mobile-controls explore-controls absolute inset-x-0 bottom-0 z-30 flex items-center justify-center gap-3">
+            <button type="button" onClick={() => mobileLook(-1)} className="walk-btn" aria-label={t("Olhar para a esquerda")}>
+              <ArrowGlyph dir="l" />
+            </button>
+            <button
+              type="button"
+              onClick={mobileForward}
+              disabled={!settled}
+              className={`walk-btn walk-btn--go ${mobileAhead || active >= N ? "" : "walk-btn--blocked"}`}
+              aria-label={active >= N ? t("Sair da casa — Volte sempre") : mobileAhead ? `${t(mobileAhead.via)} — ${t(ROOMS[roomIndex(mobileAhead.to)]?.label ?? "")}` : t("Não há passagem nessa direção")}
+            >
+              <span aria-hidden className="walk-steps">👣</span>
+              <span className="walk-label">{active >= N ? t("Sair") : mobileAhead ? t(ROOMS[roomIndex(mobileAhead.to)]?.label ?? "") : "—"}</span>
+            </button>
+            <button type="button" onClick={() => mobileLook(1)} className="walk-btn" aria-label={t("Olhar para a direita")}>
+              <ArrowGlyph dir="r" />
+            </button>
+          </div>
+        )}
+        {!mobile && <button
           type="button"
           onClick={() => smoothScrollTo(trackTop() + N * seg() + window.innerHeight)}
           className="absolute right-[5.5rem] top-4 z-30 rounded-full border border-ink/30 bg-paper/80 px-3 py-1 text-xs font-bold text-ink backdrop-blur hover:bg-paper"
@@ -1034,11 +1103,11 @@ function MobileBee({ t, active, image, pos, line, contained }: { t: T; active: n
 
 /* ------------------------------ Night & menu ------------------------------ */
 
-function NightHouse({ t }: { t: T }) {
+function NightHouse({ t, image }: { t: T; image?: string }) {
   return (
     <section id="despedida" aria-label={t("A casa à noite")} className="night-house relative overflow-hidden">
       <div className="relative mx-auto aspect-[3/2] max-h-[80vh] w-full max-w-6xl">
-        <img src={porchSm} srcSet={`${porchSm} 860w, ${porchImg} 1536w`} sizes="100vw" alt="" aria-hidden loading="lazy" className="night-img absolute inset-0 h-full w-full object-cover" />
+        <img src={image || porchSm} srcSet={image ? undefined : `${porchSm} 860w, ${porchImg} 1536w`} sizes="100vw" alt="" aria-hidden loading="lazy" className="night-img absolute inset-0 h-full w-full object-cover" />
         <span className="night-glow" style={{ left: "19.5%", top: "33.6%" }} />
         <span className="night-glow" style={{ left: "77%", top: "35%" }} />
         <span className="night-glow night-glow--door" style={{ left: "50%", top: "26%" }} />
@@ -1139,7 +1208,7 @@ function ProductSheet({
       <DialogContent
         className="paper-sheet max-h-[90vh] max-w-3xl overflow-y-auto p-0"
         overlayClassName="scene-overlay"
-        backdrop={<SceneBackdrop src={tableSm} />}
+        backdrop={<SceneBackdrop src={c.houseTableImage || tableSm} />}
         onKeyDown={(e) => {
           if (index === null || n < 2) return;
           if (e.key === "ArrowRight") setIndex((index + 1) % n);
@@ -1197,7 +1266,7 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
       <DialogContent
         className="paper-sheet max-h-[92vh] max-w-4xl overflow-y-auto"
         overlayClassName="scene-overlay"
-        backdrop={<SceneBackdrop src={pantrySm} />}
+        backdrop={<SceneBackdrop src={c.housePantryImage || pantrySm} />}
         onKeyDown={(e) => {
           if (index === null || n < 2) return;
           if (e.key === "ArrowRight") setIndex((index + 1) % n);
@@ -1240,266 +1309,7 @@ function JarLightbox({ c, t, index, setIndex }: { c: SiteContent; t: T; index: n
   );
 }
 
-/* ------------------------ Mobile: first-person explore -------------------- */
-
 const roomIndex = (id: RoomId) => ROOMS.findIndex((r) => r.id === id);
-const BEE_AT: Record<Heading, [number, number]> = { left: [66, 7], center: [44, 7], right: [22, 7] };
-
-function useReducedMotion() {
-  const [r, setR] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const upd = () => setR(mq.matches);
-    upd();
-    mq.addEventListener("change", upd);
-    return () => mq.removeEventListener("change", upd);
-  }, []);
-  return r;
-}
-
-type Phase = "idle" | "out" | "in";
-
-function ExploreHouse(p: SceneProps & { paused: boolean; visited: Set<number> }) {
-  const { c, t, wa, whatsappIcon, setActive, goToRef, paused, visited } = p;
-  const reduced = useReducedMotion();
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 390, h: 640 });
-  const [room, setRoom] = useState<RoomId>("top");
-  const [heading, setHeading] = useState<Heading>("center");
-  const [history, setHistory] = useState<{ room: RoomId; heading: Heading }[]>([]);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [origin, setOrigin] = useState("50% 50%");
-  const [bump, setBump] = useState<"" | "l" | "r" | "f">("");
-  const [line, setLine] = useState(BUBBLES[0]);
-  const busy = phase !== "idle";
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => e && setSize({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => setActive(roomIndex(room)), [room, setActive]);
-
-  // The art keeps its 3:2 shape at full height (never cropped vertically); the
-  // camera looks left/right across it. A small extra zoom gives wide screens room to turn.
-  const artH = size.h;
-  const artW = Math.max(artH * 1.5, size.w * 1.22);
-  const artHH = artW / 1.5;
-  const range = Math.max(0, artW - size.w);
-  const focus = HOUSE[room].focus[heading] ?? 50;
-  const offX = Math.min(range, Math.max(0, (focus / 100) * artW - size.w / 2));
-  const offY = (artHH - artH) / 2;
-
-  const go = useCallback(
-    (to: RoomId, enter: Heading, at: [number, number] | null, push = true) => {
-      if (busy) return;
-      const isNew = !visited.has(roomIndex(to));
-      const label = ROOMS[roomIndex(to)]?.label ?? "";
-      const arrive = () => {
-        if (push) setHistory((h) => [...h, { room, heading }]);
-        setRoom(to);
-        setHeading(enter);
-        setLine(isNew ? `Oba, cômodo novo: ${label}!` : BUBBLES[roomIndex(to)] ?? "");
-      };
-      if (reduced) return arrive();
-      setOrigin(at ? `${at[0]}% ${at[1]}%` : "50% 50%");
-      setPhase("out");
-      setTimeout(() => {
-        arrive();
-        setPhase("in");
-        setTimeout(() => setPhase("idle"), 650);
-      }, 620);
-    },
-    [busy, reduced, room, heading, visited],
-  );
-
-  useEffect(() => {
-    goToRef.current = (i: number) => {
-      const id = ROOMS[i]?.id as RoomId | undefined;
-      if (id && id !== room) go(id, "center", null);
-    };
-  });
-
-  const nudge = (k: "l" | "r" | "f") => {
-    setBump(k);
-    setTimeout(() => setBump(""), 420);
-  };
-  const look = (dir: -1 | 1) => {
-    if (busy || paused) return;
-    const h = turn(room, heading, dir);
-    if (!h) {
-      nudge(dir < 0 ? "l" : "r");
-      setLine("Desse lado é só parede 🧱");
-      return;
-    }
-    setHeading(h);
-    const ps = passageAt(room, h);
-    setLine(ps ? `${ps.via} → ${ROOMS[roomIndex(ps.to)]?.label}` : "Hmm, nada de passagem por aqui.");
-  };
-  const ahead = passageAt(room, heading);
-  const farewell = room === "contato";
-  const forward = () => {
-    if (busy || paused) return;
-    if (farewell) {
-      const el = document.getElementById("despedida");
-      if (el) smoothScrollTo(el.getBoundingClientRect().top + window.scrollY, true);
-      return;
-    }
-    if (!ahead) {
-      nudge("f");
-      setLine("Não tem passagem nessa direção. Olhe pros lados!");
-      return;
-    }
-    go(ahead.to, ahead.enter, ahead.at);
-  };
-  const back = () => {
-    const prev = history[history.length - 1];
-    if (!prev || busy) return;
-    setHistory((h) => h.slice(0, -1));
-    go(prev.room, prev.heading, null, false);
-  };
-
-  // Keyboard, while the house is on screen and no viewer is open.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (paused || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("[role=dialog]")) return;
-      const r = boxRef.current?.getBoundingClientRect();
-      if (!r || r.bottom < 100 || r.top > window.innerHeight - 100) return;
-      if ((e.target as HTMLElement | null)?.closest("input, textarea, select")) return;
-      if (e.key === "ArrowLeft") look(-1);
-      else if (e.key === "ArrowRight") look(1);
-      else if (e.key === "ArrowUp") forward();
-      else if (e.key === "Backspace") back();
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  // Horizontal swipe = turn the head. Vertical stays native (page scroll to the footer).
-  const sw = useRef<{ x: number; y: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => (sw.current = { x: e.clientX, y: e.clientY });
-  const onUp = (e: React.PointerEvent) => {
-    const s = sw.current;
-    sw.current = null;
-    if (!s) return;
-    const dx = e.clientX - s.x, dy = e.clientY - s.y;
-    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) look(dx > 0 ? -1 : 1);
-  };
-
-  const cam =
-    phase === "out"
-      ? `translate3d(${-offX}px, ${-offY}px, 0) scale(1.7)`
-      : `translate3d(${-offX}px, ${-offY}px, 0)`;
-  const roomName = t(ROOMS[roomIndex(room)]?.label ?? "");
-  const [bx, by] = BEE_AT[heading];
-
-  return (
-    <section
-      id="casa"
-      aria-label={t("Casa ilustrada — explore com as setas")}
-      className="explore relative flex h-[100svh] flex-col overflow-hidden"
-    >
-      {ROOMS.map((r) => (
-        <span key={r.id} id={r.id} aria-hidden className="pointer-events-none absolute left-0 top-0" />
-      ))}
-      <div
-        ref={boxRef}
-        className={`explore-view relative min-h-0 flex-1 overflow-hidden ${bump ? `explore-bump--${bump}` : ""}`}
-        style={{ touchAction: "pan-y" }}
-        onPointerDown={onDown}
-        onPointerUp={onUp}
-        onPointerCancel={() => (sw.current = null)}
-        inert={paused || undefined}
-      >
-        <div
-          className={`explore-cam ${phase === "in" ? "explore-cam--in" : ""} ${phase === "out" ? "explore-cam--out" : ""}`}
-          style={{ width: artW, height: artHH, transform: cam, transformOrigin: `${offX + size.w / 2}px ${offY + artH / 2}px` }}
-        >
-          <div className="explore-breathe h-full w-full" style={{ transformOrigin: origin }}>
-            {room === "top" && <PorchArt c={c} t={t} onEnter={() => go("sobre", "center", [50, 38])} doorOpen={phase === "out"} />}
-            {room === "sobre" && <KitchenArt c={c} t={t} openRecipe={p.openRecipe} />}
-            {room === "galeria" && <TableArt c={c} t={t} openProduct={p.openProduct} />}
-            {room === "delicias" && <PantryArt c={c} t={t} openJar={p.openJar} />}
-            {room === "contato" && (
-              <div className="notebook-desk h-full w-full" />
-            )}
-          </div>
-        </div>
-        {/* near layer: passes faster than the room when the head turns (parallax) */}
-        {room === "top" && (
-          <>
-            <div aria-hidden className="fg-vine fg-vine--l explore-fg pointer-events-none absolute -left-6 bottom-0 h-[55%] w-[34%]" style={{ transform: `translateX(${-offX * 0.35}px)` }} />
-            <div aria-hidden className="fg-vine fg-vine--r explore-fg pointer-events-none absolute -right-6 bottom-0 h-[45%] w-[30%]" style={{ transform: `translateX(${(range - offX) * 0.35}px)` }} />
-          </>
-        )}
-        {room === "contato" && (
-          <div className="absolute inset-0 overflow-y-auto overscroll-contain px-3 pb-6 pt-16" style={{ touchAction: "pan-y" }}>
-            <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
-          </div>
-        )}
-
-        {/* where am I */}
-        <div className="absolute inset-x-3 top-3 z-20 flex items-start gap-2 pr-16">
-          <span className="corner-chip px-3 py-1.5 font-display text-sm font-bold">
-            {ROOMS[roomIndex(room)]?.icon} {roomName}
-          </span>
-          {history.length > 0 && (
-            <button type="button" onClick={back} className="corner-chip px-3 py-1.5 text-xs font-extrabold">
-              ↩ {t("Voltar")}
-            </button>
-          )}
-        </div>
-        {room === "delicias" && c.carousel.length > 0 && (
-          <button type="button" onClick={() => p.openJar(0)} className="tag-btn absolute bottom-3 left-1/2 z-20 -translate-x-1/2">
-            🫙 {t("Ver todas")}
-          </button>
-        )}
-        {room === "top" && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
-            <div className="explore-hero paper-card pointer-events-auto max-w-sm px-4 py-3 text-center">
-              <h1 className="font-display text-3xl font-black leading-none text-ink">
-                <span className="text-honey-ink">Bee</span>scoitices
-              </h1>
-              {c.heroTitle && <p className="mt-1 font-display text-sm italic text-ink">{t(c.heroTitle)}</p>}
-              <p className="sr-only">{t(c.heroSubtitle)}</p>
-            </div>
-          </div>
-        )}
-        {room === "sobre" && <p className="sr-only">{t(c.aboutTitle)}: {t(c.aboutText)}</p>}
-
-        {room !== "contato" && <MobileBee t={t} active={roomIndex(room)} image={c.beeImage} pos={[bx, by]} line={line} contained />}
-      </div>
-
-      {/* walking controls: a paper strip at the bottom, out of the art's way */}
-      <div className="explore-controls relative z-30 flex shrink-0 items-center justify-center gap-3" inert={paused || undefined}>
-        <button type="button" onClick={() => look(-1)} disabled={busy} className="walk-btn" aria-label={t("Olhar para a esquerda")}>
-          <ArrowGlyph dir="l" />
-        </button>
-        <button
-          type="button"
-          onClick={forward}
-          disabled={busy}
-          className={`walk-btn walk-btn--go ${ahead || farewell ? "" : "walk-btn--blocked"}`}
-          aria-label={farewell ? t("Sair da casa — Volte sempre") : ahead ? `${t(ahead.via)} — ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : t("Não há passagem nessa direção")}
-        >
-          <span aria-hidden className="walk-steps">👣</span>
-          <span className="walk-label">{farewell ? t("Sair") : ahead ? t(ROOMS[roomIndex(ahead.to)]?.label ?? "") : "—"}</span>
-        </button>
-        <button type="button" onClick={() => look(1)} disabled={busy} className="walk-btn" aria-label={t("Olhar para a direita")}>
-          <ArrowGlyph dir="r" />
-        </button>
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {t("Você está em")}: {roomName}. {ahead ? `${t(ahead.via)}: ${t(ROOMS[roomIndex(ahead.to)]?.label ?? "")}` : ""}
-      </p>
-          </section>
-  );
-}
 
 /** Hand-drawn looking arrow (wobbly stroke, like ink on paper). */
 function ArrowGlyph({ dir }: { dir: "l" | "r" }) {

@@ -30,6 +30,10 @@ export type SiteContent = {
   whatsappMessage: string;
   beeImage: string;
   beeIntervalSec: number;
+  housePorchImage: string;
+  houseKitchenImage: string;
+  houseTableImage: string;
+  housePantryImage: string;
 };
 
 export const defaultContent: SiteContent = {
@@ -55,6 +59,10 @@ export const defaultContent: SiteContent = {
   whatsappMessage: "Olá Beescoitices! Gostaria de fazer um pedido 🍯",
   beeImage: "",
   beeIntervalSec: 20,
+  housePorchImage: "",
+  houseKitchenImage: "",
+  houseTableImage: "",
+  housePantryImage: "",
 };
 
 const STORAGE_KEY = "beescoitices:content:v1";

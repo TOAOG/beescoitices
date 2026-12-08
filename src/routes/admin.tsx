@@ -15,6 +15,10 @@ import {
   type GalleryItem,
   type SiteContent,
 } from "@/lib/site-content";
+import porchFallback from "@/assets/house/porch.webp";
+import kitchenFallback from "@/assets/house/kitchen.webp";
+import tableFallback from "@/assets/house/table.webp";
+import pantryFallback from "@/assets/house/pantry.webp";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — Beescoitices" }] }),
@@ -113,6 +117,70 @@ async function fileToDataUrl(file: File, maxSize = 1400): Promise<string> {
   } catch {
     return original;
   }
+}
+
+type HouseImageKey = "housePorchImage" | "houseKitchenImage" | "houseTableImage" | "housePantryImage";
+
+function HouseImageField({
+  field,
+  label,
+  fileName,
+  value,
+  fallback,
+  onChange,
+}: {
+  field: HouseImageKey;
+  label: string;
+  fileName: string;
+  value: string;
+  fallback: string;
+  onChange: (key: HouseImageKey, value: string) => void;
+}) {
+  const inputId = `house-image-${field}`;
+  const current = value || fallback;
+  return (
+    <div className="rounded-lg border bg-background/60 p-4">
+      <Label htmlFor={inputId}>{label}</Label>
+      <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,16rem)_1fr] sm:items-start">
+        <img src={current} alt={`Ilustração atual: ${label}`} className="aspect-[3/2] w-full rounded-md border object-cover" />
+        <div className="flex min-w-0 flex-col gap-2">
+          <input
+            id={inputId}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (file) onChange(field, await fileToDataUrl(file, 1536));
+              e.target.value = "";
+            }}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <label htmlFor={inputId} className="cursor-pointer">Substituir imagem</label>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <a href={current} download={fileName} target="_blank" rel="noopener noreferrer">Baixar atual</a>
+            </Button>
+            {value && (
+              <Button variant="ghost" size="sm" onClick={() => onChange(field, "")}>
+                Restaurar original
+              </Button>
+            )}
+          </div>
+          <Input
+            aria-label={`URL da imagem: ${label}`}
+            placeholder="ou cole uma URL"
+            value={value.startsWith("data:") ? "" : value}
+            onChange={(e) => onChange(field, e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            {value ? "Imagem personalizada pronta para salvar." : "Usando a ilustração original."}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function AdminEditor({ onLogout }: { onLogout: () => void }) {
@@ -569,6 +637,21 @@ function AdminEditor({ onLogout }: { onLogout: () => void }) {
                 onChange={(e) => update("beeIntervalSec", Number(e.target.value) || 20)}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Ilustrações da casa</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <p className="text-sm text-muted-foreground">
+              Baixe a arte atual para editar ou envie uma nova imagem. Use proporção 3:2 (paisagem); as áreas interativas continuam nas posições da arte original. Clique em “Salvar alterações” ao terminar.
+            </p>
+            <HouseImageField field="housePorchImage" label="Casa e varanda" fileName="beescoitices-varanda.webp" value={draft.housePorchImage} fallback={porchFallback} onChange={update} />
+            <HouseImageField field="houseKitchenImage" label="Cozinha" fileName="beescoitices-cozinha.webp" value={draft.houseKitchenImage} fallback={kitchenFallback} onChange={update} />
+            <HouseImageField field="houseTableImage" label="Mesa" fileName="beescoitices-mesa.webp" value={draft.houseTableImage} fallback={tableFallback} onChange={update} />
+            <HouseImageField field="housePantryImage" label="Despensa" fileName="beescoitices-despensa.webp" value={draft.housePantryImage} fallback={pantryFallback} onChange={update} />
           </CardContent>
         </Card>
 

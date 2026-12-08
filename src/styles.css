@@ -739,3 +739,57 @@ body {
 @media (max-height: 520px) {
   .explore-hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
+
+/* One cinematic house on every screen: phone controls sit over the same stage. */
+.house-stage--mobile { height: 100svh; }
+.house-mobile-controls {
+  position: absolute;
+  height: calc(5.75rem + env(safe-area-inset-bottom));
+  padding: 0 5.25rem env(safe-area-inset-bottom);
+}
+.house-stage--mobile .stage-panel:not(.stage-passages) {
+  left: .75rem;
+  right: .75rem;
+  top: 3.75rem;
+  bottom: auto;
+  width: auto;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.house-stage--mobile .stage-panel--hero {
+  top: auto;
+  bottom: calc(6.25rem + env(safe-area-inset-bottom));
+}
+.house-stage--mobile .stage-panel .paper-card { padding: .85rem 1rem; }
+.house-stage--mobile .stage-panel h1 { font-size: 2.35rem; }
+.house-stage--mobile .stage-panel h2 { font-size: 1.6rem; }
+.house-stage--mobile .stage-panel p { font-size: .8rem; line-height: 1.35; }
+.house-stage--mobile .stage-panel .mt-5 { margin-top: .75rem; }
+.house-stage--mobile .stage-panel .mt-4 { margin-top: .65rem; }
+.house-stage--mobile .stage-passages { display: none; }
+.house-stage--mobile .bee-guide { width: 4.5rem; height: 4rem; }
+.house-stage--mobile .bee-bubble { left: auto; right: 0; max-width: min(11rem, 52vw); font-size: .75rem; transform-origin: bottom right; }
+.house-stage--mobile .mobile-bee-bubble--quiet { display: none; }
+.house-stage--mobile .notebook-desk {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4rem .75rem calc(7rem + env(safe-area-inset-bottom));
+}
+.house-stage--mobile .notebook { max-width: 32rem; }
+.house-stage--mobile .notebook-page { padding: 1.25rem; }
+.house-stage--mobile .notebook-page h2 { font-size: 2rem; }
+.house-stage--mobile .notebook-page p { font-size: .9rem; }
+.house-stage--mobile .notebook-page ul { margin-top: 1rem; }
+.house-stage--mobile .notebook-page li { gap: .5rem; }
+.house-stage--mobile .notebook-page--right { gap: .75rem; }
+.house-stage--mobile .notebook-page--right a { height: 3.25rem; font-size: 1rem; }
+@media (max-height: 600px) and (max-width: 1023px) {
+  .house-stage--mobile .stage-panel:not(.stage-passages) { top: 3.25rem; max-width: 19rem; }
+  .house-stage--mobile .stage-panel--hero { top: auto; bottom: 5.75rem; }
+  .house-stage--mobile .stage-panel .paper-card { padding: .65rem .85rem; }
+  .house-stage--mobile .stage-panel h1 { font-size: 2rem; }
+  .house-stage--mobile .stage-panel p { display: none; }
+  .house-mobile-controls { height: calc(5rem + env(safe-area-inset-bottom)); }
+  .walk-btn--go { width: 4rem; height: 4rem; }
+}
