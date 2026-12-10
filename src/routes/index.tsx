@@ -94,6 +94,8 @@ export const Route = createFileRoute("/")({
           "Beescoitices: doces, salgados e bolos artesanais com tema de abelhinhas. Faça seu pedido pelo WhatsApp.",
       },
       { property: "og:title", content: "Beescoitices — Doces & Salgados artesanais" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Brigadeiros, bolos de mel e salgadinhos feitos com carinho.",

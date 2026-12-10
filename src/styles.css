@@ -742,6 +742,11 @@ body {
 
 /* One cinematic house on every screen: phone controls sit over the same stage. */
 .house-stage--mobile { height: 100svh; }
+.house-stage--mobile .scene-box--cover {
+  width: max(122vw, 150vh);
+  transform: translate3d(var(--house-look-x, 0px), 0, 0);
+  will-change: transform;
+}
 .house-mobile-controls {
   position: absolute;
   height: calc(5.75rem + env(safe-area-inset-bottom));

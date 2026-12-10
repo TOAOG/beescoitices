@@ -21,7 +21,14 @@ import tableFallback from "@/assets/house/table.webp";
 import pantryFallback from "@/assets/house/pantry.webp";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Beescoitices" }] }),
+  head: () => ({ meta: [
+    { title: "Admin — Beescoitices" },
+    { name: "description", content: "Administração do conteúdo e das ilustrações da casa Beescoitices." },
+    { property: "og:title", content: "Admin — Beescoitices" },
+    { property: "og:description", content: "Administração do conteúdo e das ilustrações da casa Beescoitices." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminPage,
 });
 

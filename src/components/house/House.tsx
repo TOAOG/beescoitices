@@ -488,6 +488,9 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
     beeFlip: useRef<HTMLDivElement>(null),
   };
   const activeRef = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lookHeadingRef = useRef<Heading>("center");
+  const lookActionRef = useRef<(dir: -1 | 1) => void>(() => {});
   const settledRef = useRef(true);
   const [settled, setSettled] = useState(true);
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number; e: string }[]>([]);
@@ -508,7 +511,10 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
   useEffect(() => {
     let raf = 0;
     let mx = 0, my = 0, tmx = 0, tmy = 0;
+    let lookX = 0;
+    let lastTime = 0;
     const onMove = (e: PointerEvent) => {
+      if (mobile) return;
       tmx = (e.clientX / window.innerWidth) * 2 - 1;
       tmy = (e.clientY / window.innerHeight) * 2 - 1;
     };
@@ -527,6 +533,22 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
       const i = Math.min(N - 1, Math.floor(r));
       const f = r - i;
       const pr = r >= N ? N : i + smooth(clamp01((f - 0.22) / 0.56));
+      const nearRoom = Math.round(pr);
+      if (nearRoom !== activeRef.current) lookHeadingRef.current = "center";
+      if (mobile) {
+        const room = ROOMS[nearRoom]?.id ?? "top";
+        const focus = HOUSE[room].focus[lookHeadingRef.current] ?? 50;
+        const artWidth = Math.max(window.innerWidth * 1.22, window.innerHeight * 1.5);
+        const limit = Math.max(0, (artWidth - window.innerWidth) / 2);
+        // Pan the artwork AND its hotspots; leave scroll-driven room transforms intact.
+        // Fade the lateral offset during a passage so the next room arrives centered.
+        const weight = 1 - smooth(clamp01(Math.abs(pr - nearRoom) / 0.4));
+        const target = Math.max(-limit, Math.min(limit, (50 - focus) * artWidth / 100)) * weight;
+        const dt = lastTime ? Math.min(64, time - lastTime) : 16;
+        lookX = lerp(lookX, target, 1 - Math.exp(-dt / 150));
+        stageRef.current?.style.setProperty("--house-look-x", `${lookX}px`);
+      }
+      lastTime = time;
       mx = lerp(mx, tmx, 0.06);
       my = lerp(my, tmy, 0.06);
       const par = `translate3d(${-mx * 12}px, ${-my * 9}px, 0)`;
@@ -635,7 +657,7 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
       window.removeEventListener("pointermove", onMove);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mobile]);
 
   // Keyboard: arrows / PageUp / PageDown jump between rooms while inside the house.
   useEffect(() => {
@@ -648,6 +670,11 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
       const end = top + N * seg();
       if (window.scrollY < top - 10 || window.scrollY > end + 10) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        if (mobile) {
+          e.preventDefault();
+          lookActionRef.current(e.key === "ArrowLeft" ? -1 : 1);
+          return;
+        }
         const id = ROOMS[activeRef.current]?.id as RoomId;
         const ps = passagesFrom(id).find((x) => x.heading === (e.key === "ArrowLeft" ? "left" : "right"));
         if (ps) {
@@ -668,7 +695,7 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mobile]);
 
   const burst = () => {
     const el = L.bee.current;
@@ -686,7 +713,7 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
   };
 
   // On phones these controls and the page scroll drive this same stage. There is
-  // no second house below: turning/walking simply chooses where the camera goes.
+  // no second house below: looking pans the art, walking/scrolling moves between rooms.
   const [mobileHeading, setMobileHeading] = useState<Heading>("center");
   const [mobileLine, setMobileLine] = useState("");
   const mobileHistory = useRef<number[]>([]);
@@ -696,8 +723,9 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
   useEffect(() => {
     if (!mobile) return;
     const id = (ROOMS[activeRef.current]?.id ?? "top") as RoomId;
-    const first = passagesFrom(id)[0]?.heading ?? headingsOf(id)[0] ?? "center";
-    setMobileHeading(HOUSE[id].passages.center ? "center" : first);
+    const heading = headingsOf(id).includes("center") ? "center" : headingsOf(id)[0] ?? "center";
+    lookHeadingRef.current = heading;
+    setMobileHeading(heading);
     setMobileLine("");
   }, [active, mobile]);
 
@@ -707,15 +735,17 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
     goToRef.current(i);
   };
   const mobileLook = (dir: -1 | 1) => {
-    const next = turn(mobileRoom, mobileHeading, dir);
+    const next = turn(mobileRoom, lookHeadingRef.current, dir);
     if (!next) {
       setMobileLine("Desse lado é só parede 🧱");
       return;
     }
+    lookHeadingRef.current = next;
     setMobileHeading(next);
     const passage = passageAt(mobileRoom, next);
     setMobileLine(passage ? `${passage.via} → ${ROOMS[roomIndex(passage.to)]?.label ?? ""}` : "Hmm, nada de passagem por aqui.");
   };
+  lookActionRef.current = mobileLook;
   const mobileForward = () => {
     if (!settled) return;
     if (activeRef.current >= N) {
@@ -744,7 +774,7 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
           style={{ top: `${i * SEG_VH * 100}vh`, height: `${SEG_VH * 100}vh` }}
         />
       ))}
-      <div className={`house-stage sticky top-0 h-screen overflow-hidden ${mobile ? "house-stage--mobile" : ""}`}>
+      <div ref={stageRef} className={`house-stage sticky top-0 h-screen overflow-hidden ${mobile ? "house-stage--mobile" : ""}`}>
         <div ref={L.notebook} className="scene-layer notebook-desk grid place-items-center px-10 pt-16" style={{ opacity: 0, visibility: "hidden" }}>
           <div className={active === 4 ? "" : "pointer-events-none"}>
             <Notebook c={c} t={t} wa={wa} whatsappIcon={whatsappIcon} />
@@ -870,10 +900,10 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
         </nav>
         {mobile && (
           <div className="house-mobile-controls explore-controls absolute inset-x-0 bottom-0 z-30 flex items-center justify-center gap-3">
-            <button type="button" onClick={() => mobileLook(-1)} className="walk-btn" aria-label={t("Olhar para a esquerda")}>
+            <Button variant="ghost" type="button" onClick={() => mobileLook(-1)} disabled={!settled || !turn(mobileRoom, mobileHeading, -1)} className="walk-btn p-0" aria-label={t("Olhar para a esquerda")}>
               <ArrowGlyph dir="l" />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={mobileForward}
               disabled={!settled}
@@ -882,10 +912,10 @@ function StageHouse(p: SceneProps & { mobile?: boolean }) {
             >
               <span aria-hidden className="walk-steps">👣</span>
               <span className="walk-label">{active >= N ? t("Sair") : mobileAhead ? t(ROOMS[roomIndex(mobileAhead.to)]?.label ?? "") : "—"}</span>
-            </button>
-            <button type="button" onClick={() => mobileLook(1)} className="walk-btn" aria-label={t("Olhar para a direita")}>
+            </Button>
+            <Button variant="ghost" type="button" onClick={() => mobileLook(1)} disabled={!settled || !turn(mobileRoom, mobileHeading, 1)} className="walk-btn p-0" aria-label={t("Olhar para a direita")}>
               <ArrowGlyph dir="r" />
-            </button>
+            </Button>
           </div>
         )}
         {!mobile && <button
